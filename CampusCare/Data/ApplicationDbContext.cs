@@ -1,0 +1,21 @@
+﻿using Microsoft.EntityFrameworkCore;
+using CampusCare.Models;
+
+namespace CampusCare.Data
+{
+    public class ApplicationDbContext : DbContext
+    {
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+            : base(options)
+        {
+        }
+
+        public DbSet<Report> Reports { get; set; }
+
+        public DbSet<ReportCategory> ReportCategories { get; set; }
+
+        public DbSet<ReportStatusHistory> ReportStatusHistory { get; set; }
+
+        public DbSet<Referral> Referrals { get; set; }
+    }
+}

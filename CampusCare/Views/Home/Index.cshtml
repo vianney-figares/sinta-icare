@@ -1,0 +1,76 @@
+@{
+    ViewData["Title"] = "Home";
+    ViewData["LandingPage"] = true;
+}
+
+<div class="campus-landing">
+
+    <!-- Shared Navigation Bar -->
+    @await Html.PartialAsync("_LandingNavbar", "Home")
+
+    <!-- Landing Hero -->
+    <section class="landing-hero">
+
+        <!-- Background Slideshow -->
+        <div class="hero-slideshow">
+
+            <div class="hero-slide active"
+                 style="background-image: url('/images/campus1.jpg');">
+            </div>
+
+            <div class="hero-slide"
+                 style="background-image: url('/images/campus2.jpg');">
+            </div>
+
+            <div class="hero-slide"
+                 style="background-image: url('/images/campus3.jpg');">
+            </div>
+
+            <div class="hero-slide"
+                 style="background-image: url('/images/campus4.jpg');">
+            </div>
+
+            <div class="hero-slide"
+                 style="background-image: url('/images/campus5.jpg');">
+            </div>
+
+        </div>
+
+        <!-- Hero Content -->
+        <div class="hero-content">
+
+            <h1>Sinta iCare</h1>
+
+            <p class="hero-tagline">
+                Your Campus, Your Voice, Our Care
+            </p>
+
+            <div class="hero-actions">
+
+                <a asp-controller="Reports"
+                   asp-action="Verify"
+                   class="hero-button">
+                    Submit a Report
+                </a>
+
+                <a asp-controller="Home"
+                   asp-action="TrackConcern"
+                   class="hero-button track-button">
+                    Track Your Concern
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Contact Message -->
+        <p class="contact-note home-contact">
+            If you have concerns/suggestions, kindly contact
+            <a href="mailto:sintaicare.contact@gmail.com">
+                sintaicare.contact@gmail.com
+            </a>
+        </p>
+
+    </section>
+
+</div>

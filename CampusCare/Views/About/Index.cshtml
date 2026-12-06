@@ -1,0 +1,119 @@
+@{
+    ViewData["Title"] = "About Sinta iCare";
+    ViewData["LandingPage"] = true;
+}
+
+<div class="about-page">
+
+    <!-- Shared Navigation Bar -->
+    @await Html.PartialAsync("_LandingNavbar", "About")
+
+    <!-- About Content -->
+    <main class="about-content">
+
+        <div class="about-layout">
+
+            <!-- Image Placeholders -->
+            <div class="about-visuals">
+
+                <div class="about-placeholder"></div>
+
+                <div class="about-placeholder middle"></div>
+
+                <div class="about-placeholder"></div>
+
+            </div>
+
+            <!-- Text Content -->
+            <div class="about-text">
+
+                <!-- About Sinta iCare -->
+                <section class="about-description">
+
+                    <h1>About Sinta iCare</h1>
+
+                    <p>
+                        Sinta iCare is a campus concern reporting and
+                        referral-tracking web application designed to help
+                        PUP Manila students report facility and maintenance
+                        issues within the campus. It allows students to submit
+                        concerns, attach photo evidence, identify issue
+                        locations, and track their reports through a unique
+                        report ID.
+                    </p>
+
+                    <p>
+                        Through Sinta iCare, authorized Student Council
+                        reviewers can review submitted concerns and refer
+                        them to the appropriate university offices, promoting
+                        better communication, documentation, and
+                        accountability within the PUP community.
+                    </p>
+
+                </section>
+
+
+                <!-- How It Works -->
+                <section class="how-it-works">
+
+                    <h2>How it works</h2>
+
+                    <div class="process-step">
+                        <h3>1. Verify Your Email</h3>
+
+                        <p>
+                            Enter your required student information and email
+                            address. Verify your email using the six-digit
+                            One-Time Password (OTP) sent to your inbox.
+                        </p>
+                    </div>
+
+                    <div class="process-step">
+                        <h3>2. Submit a Concern</h3>
+
+                        <p>
+                            Choose a report type, describe the issue, and
+                            provide its location on campus. You may also
+                            upload a photo as supporting evidence before
+                            submitting your report.
+                        </p>
+                    </div>
+
+                    <div class="process-step">
+                        <h3>3. Review and Referral</h3>
+
+                        <p>
+                            Your submitted concern will be reviewed by
+                            authorized Student Council reviewers. Valid
+                            concerns may be referred to the appropriate
+                            university office or designated contact.
+                        </p>
+                    </div>
+
+                    <div class="process-step">
+                        <h3>4. Track Your Report</h3>
+
+                        <p>
+                            Receive a unique report ID after submission.
+                            Use this ID to check the latest recorded status
+                            and available updates about your concern.
+                        </p>
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Contact Message -->
+    <p class="contact-note about-contact">
+        If you have concerns/suggestions, kindly contact
+        <a href="mailto:sintaicare.contact@gmail.com">
+            sintaicare.contact@gmail.com
+        </a>
+    </p>
+
+</div>

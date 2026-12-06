@@ -1,0 +1,21 @@
+﻿@{
+    ViewData["Title"] = "Report Submitted";
+}
+
+<div class="container mt-5 text-center">
+    <h2>Report Submitted Successfully!</h2>
+
+    <p>Your campus concern has been recorded.</p>
+
+    <h4>Your Report Number:</h4>
+
+    <h3 class="text-primary">@ViewBag.ReportNumber</h3>
+
+    <p>Please save this number to track your report.</p>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-primary">
+        Return Home
+    </a>
+</div>

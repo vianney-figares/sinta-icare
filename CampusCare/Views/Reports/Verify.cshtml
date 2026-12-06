@@ -1,0 +1,81 @@
+@{
+    ViewData["Title"] = "Submit a Report";
+    ViewData["LandingPage"] = true;
+}
+
+<div class="report-page">
+
+    <!-- Shared Navigation Bar (logo only) -->
+    @await Html.PartialAsync("_LandingNavbar", "Submit")
+
+    <main class="verify-content">
+
+        <h1 class="verify-title">Submit a Report</h1>
+
+        <p class="verify-subtitle">
+            Enter your email address for verification.<br />
+            A code will be sent to your inbox.
+        </p>
+
+        <form id="verifyForm"
+              class="verify-form"
+              method="post"
+              asp-antiforgery="true"
+              novalidate
+              data-send-url="@Url.Action("SendCode", "Reports")"
+              data-confirm-url="@Url.Action("ConfirmCode", "Reports")">
+
+            <!-- Email -->
+            <div class="verify-field">
+                <label for="email" class="verify-label">Email address</label>
+                <input type="email"
+                       id="email"
+                       name="email"
+                       class="verify-input"
+                       placeholder="Your email address"
+                       autocomplete="email"
+                       required />
+                <p class="verify-message" id="emailMessage" aria-live="polite"></p>
+            </div>
+
+            <!-- Verification code (shown after the code is sent) -->
+            <div class="verify-field" id="codeSection" hidden>
+                <label for="code" class="verify-label">Verification code</label>
+                <input type="text"
+                       id="code"
+                       name="code"
+                       class="verify-input"
+                       placeholder="Enter the code sent to your email"
+                       inputmode="numeric"
+                       pattern="[0-9]{6}"
+                       maxlength="6"
+                       autocomplete="one-time-code" />
+                <p class="verify-message" id="codeMessage" aria-live="polite"></p>
+                <p class="verify-help">
+                    Didn't get it?
+                    <button type="button" class="verify-link" id="resendButton">Resend code</button>
+                    &middot;
+                    <button type="button" class="verify-link" id="changeEmailButton">Change email</button>
+                </p>
+            </div>
+
+            <button type="submit" class="verify-button" id="verifyButton">
+                Send verification code
+            </button>
+
+        </form>
+
+        <div class="verify-track-link">
+            <p>Already submitted a concern?</p>
+            <a asp-controller="Home" asp-action="TrackConcern" class="verify-button track-placeholder-button">
+                Track Concern
+            </a>
+        </div>
+
+    </main>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/report-verify.js" asp-append-version="true"></script>
+}

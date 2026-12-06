@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Track Concern";
+    ViewData["LandingPage"] = true;
+}
+
+<div class="report-page">
+    @await Html.PartialAsync("_LandingNavbar", "Track")
+
+    <main class="verify-content">
+        <h1 class="verify-title">Track Concern</h1>
+        <p class="verify-subtitle">
+            This page is a placeholder for the concern tracking feature.
+            The tracking form and functionality can be added here later.
+        </p>
+        <a asp-controller="Home" asp-action="Index" class="verify-button">
+            Return to Home
+        </a>
+    </main>
+</div>

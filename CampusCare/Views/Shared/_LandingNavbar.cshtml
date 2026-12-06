@@ -1,0 +1,33 @@
+@model string
+
+<header class="landing-nav">
+
+    <a class="landing-brand"
+       asp-controller="Home"
+       asp-action="Index"
+       aria-label="Sinta iCare Home">
+        <img src="~/images/pup-logo-placeholder.png" alt="PUP Logo" />
+    </a>
+
+    @if (ViewData["HideNavLinks"] as bool? != true)
+    {
+        <nav class="landing-links" aria-label="Main navigation">
+            <a asp-controller="Home" asp-action="Index"
+               class="landing-link @(Model == "Home" ? "active" : "")">Home</a>
+
+            <a asp-controller="Reports" asp-action="Verify"
+               class="landing-link @(Model == "Submit" ? "active" : "")">Submit a Report</a>
+
+            <a asp-controller="Home" asp-action="TrackConcern"
+               class="landing-link @(Model == "Track" ? "active" : "")">Track Concern</a>
+
+            <a asp-controller="About" asp-action="Index"
+               class="landing-link @(Model == "About" ? "active" : "")">About</a>
+        </nav>
+    }
+
+    <a asp-controller="Admin" asp-action="Login" class="admin-login-button">
+        Admin Login
+    </a>
+
+</header>

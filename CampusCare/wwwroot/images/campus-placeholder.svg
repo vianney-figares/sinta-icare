@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#6b8790"/><stop offset="1" stop-color="#c3b69a"/></linearGradient>
+ <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#486b45"/><stop offset="1" stop-color="#142c22"/></linearGradient>
+ <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#9b4940"/><stop offset="1" stop-color="#572b2a"/></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<!-- distant city -->
+<g fill="#596a65" opacity=".9">
+ <path d="M0 330V205h90v125h28V160h100v170h35V225h100v105h45V180h130v150h42V235h105v95h50V165h110v165h42V215h125v115h55V180h110v150h55V235h120v95h40V190h115v140h60V230h90v100z"/>
+</g>
+<rect y="330" width="1600" height="570" fill="url(#ground)"/>
+<!-- trees -->
+<g fill="#1e4b32">
+ <circle cx="100" cy="520" r="150"/><circle cx="260" cy="570" r="130"/><circle cx="1430" cy="520" r="180"/><circle cx="1250" cy="610" r="150"/><circle cx="480" cy="720" r="150"/><circle cx="1040" cy="740" r="170"/>
+</g>
+<g fill="#356b3c"><circle cx="60" cy="680" r="130"/><circle cx="330" cy="780" r="150"/><circle cx="1360" cy="760" r="180"/><circle cx="820" cy="820" r="170"/><circle cx="1530" cy="690" r="140"/></g>
+<!-- main campus building -->
+<path d="M330 520 760 330 1320 485 900 680z" fill="#293c3b"/>
+<path d="M330 520 760 330 1320 485 900 570z" fill="url(#roof)"/>
+<path d="M330 520 900 570 900 740 330 660z" fill="#d1c7b2"/>
+<path d="M900 570 1320 485 1320 640 900 740z" fill="#a99d8a"/>
+<path d="M330 520 900 570 1320 485" fill="none" stroke="#e0d3bd" stroke-width="15"/>
+<g stroke="#53615c" stroke-width="9" fill="#425d5b">
+ <path d="M390 550v95M475 560v105M560 568v115M645 576v125M730 584v135M815 592v145"/>
+ <path d="M960 560v155M1040 545v185M1120 530v215M1200 515v235"/>
+</g>
+<g fill="#b9d0ca" opacity=".8">
+ <path d="M410 558h42v35h-42zM495 568h42v35h-42zM580 576h42v35h-42zM665 585h42v35h-42zM750 594h42v35h-42z"/>
+ <path d="M975 575h42v38h-42zM1055 560h42v38h-42zM1135 545h42v38h-42zM1215 530h42v38h-42z"/>
+</g>
+<!-- foreground trees -->
+<g fill="#173b29"><circle cx="210" cy="820" r="180"/><circle cx="590" cy="850" r="150"/><circle cx="1450" cy="850" r="190"/></g>
+<g fill="#2f673a"><circle cx="120" cy="800" r="110"/><circle cx="700" cy="870" r="115"/><circle cx="1320" cy="850" r="125"/></g>
+</svg>

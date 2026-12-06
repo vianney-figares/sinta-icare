@@ -1,0 +1,375 @@
+@model CampusCare.ViewModels.ReportSubmissionViewModel
+
+@{
+    ViewData["Title"] = "Submit a Report";
+    ViewData["LandingPage"] = true;
+}
+
+<div class="report-page">
+
+    @await Html.PartialAsync("_LandingNavbar", "Submit")
+
+    <main class="submit-report-content">
+
+        <div class="submit-report-heading">
+            <h1>Submit a Report</h1>
+            <p>Tell us what happened.</p>
+        </div>
+
+        <form asp-controller="Reports"
+              asp-action="Start"
+              method="post"
+              enctype="multipart/form-data"
+              class="report-form">
+
+            @Html.AntiForgeryToken()
+
+            <input asp-for="Email" type="hidden" />
+
+            
+            
+            
+            <!-- SECTION 1: LOCATION -->
+            <section class="report-card">
+
+                <div class="report-section-heading">
+                    <span class="section-number">1</span>
+                    <div>
+                        <h2>Location</h2>
+                        <p>
+                            Select the area where the issue is located.
+                            Additional location details will appear depending on your selection.
+                            Please provide the most specific location possible.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Main Area -->
+                <div class="report-field">
+                    <label asp-for="Area">Area *</label>
+                    <select asp-for="Area" id="Area" class="report-input">
+                        <option value="">Select an area</option>
+                        <option value="Main Academic Building">Main Academic Building</option>
+                        <option value="Ninoy Aquino Library">Ninoy Aquino Library</option>
+                        <option value="Charlie del Rosario Building">Charlie del Rosario Building</option>
+                        <option value="Tahanan ng Alumni">Tahanan ng Alumni</option>
+                        <option value="Campus Grounds and Outdoor Areas">Campus Grounds and Outdoor Areas</option>
+                    </select>
+                    <span asp-validation-for="Area" class="report-error"></span>
+                </div>
+
+                <!-- Main Academic Building -->
+                <div id="mainBuildingFields" style="display:none;">
+
+                    <div class="report-field">
+                        <label asp-for="Floor">Floor *</label>
+                        <select asp-for="Floor" id="Floor" class="report-input">
+                            <option value="">Select a floor</option>
+                            <option value="1st Floor">1st Floor</option>
+                            <option value="2nd Floor">2nd Floor</option>
+                            <option value="3rd Floor">3rd Floor</option>
+                            <option value="4th Floor">4th Floor</option>
+                            <option value="5th Floor">5th Floor</option>
+                            <option value="6th Floor">6th Floor</option>
+                        </select>
+                    </div>
+
+                    <div class="report-field">
+                        <label asp-for="Wing">Wing *</label>
+                        <select asp-for="Wing" id="Wing" class="report-input">
+                            <option value="">Select a wing</option>
+                            <option value="East Wing">East Wing</option>
+                            <option value="West Wing">West Wing</option>
+                            <option value="South Wing">South Wing</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- Ninoy Aquino Library -->
+                <div id="libraryFields" style="display:none;">
+
+                    <div class="report-field">
+                        <label asp-for="LibraryLocation">Library Location *</label>
+                        <select asp-for="LibraryLocation" id="LibraryLocation" class="report-input">
+                            <option value="">Select a location</option>
+                            <option value="Study Areas">Study Areas</option>
+                            <option value="Reading Areas">Reading Areas</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- Campus Grounds and Outdoor Areas -->
+                <div id="campusFields" style="display:none;">
+
+                    <div class="report-field">
+                        <label asp-for="CampusArea">Campus Area *</label>
+                        <select asp-for="CampusArea" id="CampusArea" class="report-input">
+                            <option value="">Select a campus area</option>
+                            <option value="Lagoon">Lagoon</option>
+                            <option value="Swimming Pool">Swimming Pool</option>
+                            <option value="University Gymnasium">University Gymnasium</option>
+                            <option value="Tennis Court">Tennis Court</option>
+                            <option value="Linear Park">Linear Park</option>
+                            <option value="Nemesio E. Prudente Freedom Park">Nemesio E. Prudente Freedom Park</option>
+                            <option value="Oval">Oval</option>
+                            <option value="Campus Walkways">Campus Walkways</option>
+                            <option value="Parking Areas">Parking Areas</option>
+                            <option value="Open Grounds">Open Grounds</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- Optional Landmark -->
+                <div class="report-field landmark-field">
+                    <label asp-for="Landmark">
+                        Specific Location or Landmark
+                        <span class="optional-label">(Optional)</span>
+                    </label>
+                    <input asp-for="Landmark"
+                           class="report-input"
+                           placeholder="e.g. Room 301, near the stairs, beside the entrance" />
+                </div>
+
+            </section>
+
+
+
+
+
+            <!-- SECTION 2: REPORT DETAILS -->
+            <section class="report-card">
+
+                <div class="report-section-heading">
+                    <span class="section-number">2</span>
+                    <div>
+                        <h2>Report Details</h2>
+                        <p>Explain the problem and what you observed.</p>
+                    </div>
+                </div>
+
+                <div class="report-field">
+                    <label asp-for="CategoryId">Category *</label>
+                    <select asp-for="CategoryId"
+                            asp-items="Model.Categories"
+                            class="report-input">
+                        <option value="">Select Category</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="report-error"></span>
+                </div>
+
+                <div class="report-field description-field">
+                    <label asp-for="Description">Description *</label>
+                    <textarea asp-for="Description"
+                              class="report-input report-textarea"
+                              placeholder="What happened? When? Anything students should know?"
+                              rows="6"></textarea>
+                    <span asp-validation-for="Description" class="report-error"></span>
+                    <small>English or Tagalog is okay.</small>
+                </div>
+
+            </section>
+
+
+            <!-- SECTION 3: SUPPORTING PHOTOS -->
+            <section class="report-card">
+
+                <div class="report-section-heading">
+                    <span class="section-number">3</span>
+                    <div>
+                        <h2>Supporting Photos</h2>
+                        <p>Upload photos of your concern.</p>
+                    </div>
+                </div>
+
+                <div class="photo-requirement">
+                    Required &nbsp;•&nbsp; Max 5
+                </div>
+
+                <label for="Photos" class="photo-upload-area">
+                    <span class="camera-icon">📷</span>
+                    <span id="photoUploadText">Tap to add a photo</span>
+                    <small>JPG, JPEG, PNG or WEBP · Maximum 5 photos</small>
+                </label>
+
+                <input asp-for="Photos"
+                       id="Photos"
+                       type="file"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       multiple
+                       hidden />
+
+                <div id="photoPreview" class="photo-preview"></div>
+
+                <span asp-validation-for="Photos" class="report-error"></span>
+
+            </section>
+
+
+            <!-- SECTION 4: REPORTER INFORMATION -->
+            <section class="report-card">
+
+                <div class="report-section-heading">
+                    <span class="section-number">4</span>
+                    <div>
+                        <h2>Your Information</h2>
+                        <p>Tell us who is reporting the concern.</p>
+                    </div>
+                </div>
+
+                <div class="report-name-grid">
+
+                    <div class="report-field">
+                        <label asp-for="FirstName">First Name *</label>
+                        <input asp-for="FirstName"
+                               class="report-input"
+                               placeholder="First Name" />
+                        <span asp-validation-for="FirstName" class="report-error"></span>
+                    </div>
+
+                    <div class="report-field">
+                        <label asp-for="LastName">Last Name *</label>
+                        <input asp-for="LastName"
+                               class="report-input"
+                               placeholder="Last Name" />
+                        <span asp-validation-for="LastName" class="report-error"></span>
+                    </div>
+
+                </div>
+
+                <div class="verified-email">
+                    <span class="verified-email-label">Verified Email Address</span>
+                    <strong>@ViewBag.Email</strong>
+                </div>
+
+                <div class="report-privacy">
+                    Your personal information will NEVER be posted publicly.
+                </div>
+
+            </section>
+
+
+            <div class="report-submit-container">
+                <button type="submit" class="report-submit-button">
+                    Submit Report
+                </button>
+                <p>Please review your information before submitting.</p>
+            </div>
+
+        </form>
+
+    </main>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const photoInput = document.getElementById("Photos");
+        const photoPreview = document.getElementById("photoPreview");
+        const photoUploadText = document.getElementById("photoUploadText");
+
+        photoInput.addEventListener("change", function () {
+            photoPreview.innerHTML = "";
+
+            const files = Array.from(this.files);
+
+            if (files.length > 5) {
+                alert("You can only upload a maximum of 5 photos.");
+                this.value = "";
+                photoUploadText.textContent = "Tap to add a photo";
+                return;
+            }
+
+            photoUploadText.textContent =
+                files.length === 0
+                    ? "Tap to add a photo"
+                    : files.length + " photo(s) selected";
+
+            files.forEach(file => {
+                const reader = new FileReader();
+
+                reader.onload = function (event) {
+                    const image = document.createElement("img");
+                    image.src = event.target.result;
+                    image.alt = "Selected report photo";
+                    image.className = "photo-preview-image";
+                    photoPreview.appendChild(image);
+                };
+
+                reader.readAsDataURL(file);
+            });
+        });
+    </script>
+
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const area = document.getElementById("Area");
+
+            const mainBuildingFields = document.getElementById("mainBuildingFields");
+            const libraryFields = document.getElementById("libraryFields");
+            const campusFields = document.getElementById("campusFields");
+
+            function updateLocationFields(clearSelections = false) {
+
+                const groups = [
+                    mainBuildingFields,
+                    libraryFields,
+                    campusFields
+                ];
+
+                // Hide and disable all dependent dropdowns
+                groups.forEach(group => {
+                    group.style.display = "none";
+
+                    group.querySelectorAll("select").forEach(select => {
+                        select.disabled = true;
+                        select.required = false;
+
+                        if (clearSelections) {
+                            select.value = "";
+                        }
+                    });
+                });
+
+                // Show the appropriate fields
+                if (area.value === "Main Academic Building") {
+                    mainBuildingFields.style.display = "block";
+
+                    mainBuildingFields.querySelectorAll("select").forEach(select => {
+                        select.disabled = false;
+                        select.required = true;
+                    });
+                }
+                else if (area.value === "Ninoy Aquino Library") {
+                    libraryFields.style.display = "block";
+
+                    const librarySelect = document.getElementById("LibraryLocation");
+                    librarySelect.disabled = false;
+                    librarySelect.required = true;
+                }
+                else if (area.value === "Campus Grounds and Outdoor Areas") {
+                    campusFields.style.display = "block";
+
+                    const campusSelect = document.getElementById("CampusArea");
+                    campusSelect.disabled = false;
+                    campusSelect.required = true;
+                }
+            }
+
+            // Clear previous selections when the main area changes
+            area.addEventListener("change", function () {
+                updateLocationFields(true);
+            });
+
+            // Display the correct fields when the page first loads
+            updateLocationFields(false);
+
+        });
+    </script>
+}

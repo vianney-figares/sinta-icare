@@ -1,0 +1,69 @@
+﻿@model CampusCare.ViewModels.ReportSubmissionViewModel
+
+@{
+    ViewData["Title"] = "Submit a Report";
+}
+
+<div class="container mt-5">
+    <h2>Submit a Campus Concern</h2>
+    <p class="text-muted">Please provide the details of your concern.</p>
+
+    <form asp-action="Create" method="post">
+
+        <div class="mb-3">
+            <label asp-for="StudentNumber" class="form-label">
+                Student Number
+            </label>
+            <input asp-for="StudentNumber" class="form-control" />
+            <span asp-validation-for="StudentNumber"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">
+                Email Address
+            </label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CategoryId" class="form-label">
+                Concern Category
+            </label>
+            <select asp-for="CategoryId"
+                    asp-items="Model.Categories"
+                    class="form-select">
+                <option value="">Select a category</option>
+            </select>
+            <span asp-validation-for="CategoryId"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label">
+                Description
+            </label>
+            <textarea asp-for="Description"
+                      class="form-control"
+                      rows="4"></textarea>
+            <span asp-validation-for="Description"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Location" class="form-label">
+                Campus Location
+            </label>
+            <input asp-for="Location" class="form-control" />
+            <span asp-validation-for="Location"
+                  class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Submit Report
+        </button>
+
+    </form>
+</div>

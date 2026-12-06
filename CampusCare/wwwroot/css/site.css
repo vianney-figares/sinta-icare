@@ -1,0 +1,1302 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+
+/* ========================================
+   1. GENERAL STYLES
+======================================== */
+
+html {
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', sans-serif;
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+
+/* ========================================
+   2. SHARED NAVIGATION BAR
+======================================== */
+
+.landing-nav {
+    position: relative;
+    z-index: 10;
+    min-height: 70px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    padding: 5px 30px;
+    background: #fff;
+    box-sizing: border-box;
+    border-bottom: 1px solid #c9c9c9;
+    flex-shrink: 0;
+}
+
+/* Logo */
+.landing-brand {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+}
+
+    .landing-brand img {
+        width: 70px;
+        height: 70px;
+        object-fit: contain;
+    }
+
+/* Navigation Links Container */
+.landing-links {
+    display: flex;
+    align-items: stretch;
+    align-self: stretch;
+    gap: 26px;
+}
+
+/* Individual Navigation Links */
+.landing-link {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 0 20px;
+    color: #454545;
+    text-decoration: none;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 650;
+    transition: color .2s ease;
+}
+
+    /* Hover Effect */
+    .landing-link:hover,
+    .landing-link:focus-visible {
+        color: #8f0000;
+    }
+
+    /* Active Page Text */
+    .landing-link.active {
+        color: #fff;
+        background: transparent;
+    }
+
+        /* Smaller Rounded Red Background */
+        .landing-link.active::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 42px;
+            transform: translateY(-50%);
+            border-radius: 28px;
+            background: #970000;
+        }
+
+        /* Red Underline */
+        .landing-link.active::after {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #970000;
+        }
+
+
+/* ========================================
+   3. LANDING PAGE
+======================================== */
+
+.campus-landing {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #173323;
+}
+
+/* Hero Section */
+.landing-hero {
+    position: relative;
+    flex: 1;
+    min-height: 620px;
+    display: grid;
+    place-items: center;
+    padding: 55px 24px;
+    overflow: hidden;
+    background: #173323;
+}
+
+/* Background Slideshow */
+.hero-slideshow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 1.5s ease-in-out;
+}
+
+    .hero-slide.active {
+        opacity: 1;
+    }
+
+/* Dark Overlay */
+.landing-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgba(0, 0, 0, 0.48);
+}
+
+/* Hero Content */
+.hero-content {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 620px);
+    margin-top: -20px;
+    text-align: center;
+    color: #fff;
+}
+
+    .hero-content h1 {
+        margin: 0;
+        font-size: clamp(42px, 5vw, 62px);
+        line-height: 1.08;
+        font-weight: 750;
+        letter-spacing: -.8px;
+    }
+
+/* Tagline */
+.hero-tagline {
+    margin: 8px 0 88px;
+    font-size: 19px;
+}
+
+/* Hero Buttons */
+.hero-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.hero-button {
+    display: inline-flex;
+    min-width: 200px;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 25px;
+    border-radius: 32px;
+    background: #970000;
+    color: #fff;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 700;
+    transition: background-color .2s ease, transform .2s ease;
+}
+
+    .hero-button:hover,
+    .hero-button:focus-visible {
+        color: #fff;
+        background: #720000;
+        transform: translateY(-2px);
+    }
+
+
+
+/* ========================================
+   4. ABOUT PAGE
+======================================== */
+
+.about-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    color: #111;
+}
+
+/* Main Content */
+.about-content {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 65px 6%;
+    box-sizing: border-box;
+    background: #fff;
+}
+
+/* Two-column Layout */
+.about-layout {
+    width: 100%;
+    max-width: 1250px;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    align-items: start;
+    gap: 65px;
+}
+
+/* Image Placeholders */
+.about-visuals {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    align-self: center;
+    position: sticky;
+    top: 40px;
+}
+
+.about-placeholder {
+    width: 30%;
+    height: 270px;
+    background: #d9d9d9;
+    border-radius: 22px;
+}
+
+    .about-placeholder.middle {
+        width: 35%;
+        height: 340px;
+    }
+
+/* About Text */
+.about-text {
+    text-align: left;
+    width: 100%;
+}
+
+/* About CampusCare Heading */
+.about-description {
+    margin-bottom: 35px;
+}
+
+    .about-description h1 {
+        font-size: 30px;
+        font-weight: 750;
+        margin: 0 0 16px;
+        color: #111;
+    }
+
+.about-text p {
+    font-size: 15px;
+    line-height: 1.7;
+    margin: 0 0 15px;
+    max-width: 100%;
+    color: #333;
+    text-align: left;
+}
+
+/* How It Works */
+.how-it-works h2 {
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0 0 20px;
+    color: #111;
+}
+
+/* Individual Steps */
+.process-step {
+    margin-bottom: 22px;
+}
+
+    .process-step h3 {
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0 0 5px;
+        color: #970000;
+    }
+
+    .process-step p {
+        margin: 0;
+    }
+
+/* Contact Message */
+.contact-note {
+    font-size: 11px;
+    text-align: center;
+    margin: 0;
+}
+
+    .contact-note a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+        .contact-note a:hover {
+            text-decoration: underline;
+        }
+
+.about-contact {
+    padding: 12px 10px 18px;
+    color: #777;
+}
+
+/* Tablet Layout */
+@media (max-width: 768px) {
+
+    .about-content {
+        padding: 40px 6%;
+    }
+
+    .about-layout {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .about-visuals {
+        position: static;
+        width: 100%;
+    }
+
+    .about-placeholder {
+        height: 200px;
+    }
+
+        .about-placeholder.middle {
+            height: 260px;
+        }
+
+    .about-description h1 {
+        font-size: 27px;
+    }
+
+    .how-it-works h2 {
+        font-size: 23px;
+    }
+}
+
+
+/* ========================================
+   5. CONTACT MESSAGE
+======================================== */
+
+.contact-note {
+    font-size: 11px;
+    text-align: center;
+    margin: 0;
+}
+
+    .contact-note a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+        .contact-note a:hover {
+            text-decoration: underline;
+        }
+
+/* Home Page Contact Message */
+.home-contact {
+    position: absolute;
+    z-index: 2;
+    bottom: 18px;
+    left: 0;
+    width: 100%;
+    color: #fff;
+}
+
+/* About Page Contact Message */
+.about-contact {
+    padding: 12px 10px 18px;
+    color: #777;
+}
+
+
+/* ========================================
+   6. TABLET RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 768px) {
+
+    /* About Page */
+    .about-layout {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .about-placeholder {
+        height: 200px;
+    }
+
+        .about-placeholder.middle {
+            height: 260px;
+        }
+
+    .about-text h2 {
+        font-size: 23px;
+    }
+
+    .about-text p {
+        font-size: 14px;
+    }
+}
+
+
+/* ========================================
+   7. MOBILE RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 640px) {
+
+    /* Navigation Bar */
+    .landing-nav {
+        min-height: 72px;
+        gap: 12px;
+        padding: 5px 14px;
+    }
+
+    .landing-brand img {
+        width: 58px;
+        height: 58px;
+    }
+
+    .landing-links {
+        flex: 1;
+        justify-content: space-around;
+        gap: 5px;
+    }
+
+    .landing-link {
+        min-width: 0;
+        padding: 0 12px;
+        font-size: 13px;
+    }
+
+    /* Landing Page */
+    .landing-hero {
+        min-height: calc(100vh - 72px);
+        padding: 40px 18px;
+    }
+
+    .hero-tagline {
+        margin-bottom: 64px;
+    }
+
+    .hero-button {
+        min-width: 190px;
+        font-size: 16px;
+    }
+
+    /* Contact Message */
+    .home-contact {
+        font-size: 10px;
+        padding: 0 10px;
+        box-sizing: border-box;
+    }
+
+    /* About Page */
+    .about-content {
+        padding: 35px 6%;
+    }
+}
+
+
+/* ========================================
+   8. SUBMIT A REPORT (EMAIL VERIFICATION)
+======================================== */
+
+.report-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    color: #000;
+}
+
+.verify-content {
+    flex: 1;
+    width: 100%;
+    max-width: 680px;
+    padding: 84px 24px 60px 110px;
+    box-sizing: border-box;
+}
+
+/* "Submit a Report" heading */
+.verify-title {
+    margin: 0 0 22px;
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -.5px;
+    color: #000;
+}
+
+/* Gray instructions under the heading */
+.verify-subtitle {
+    margin: 0 0 42px 2px;
+    font-size: 16px;
+    line-height: 1.3;
+    color: #6b6b6b;
+}
+
+/* Space between the email and code fields */
+.verify-field + .verify-field {
+    margin-top: 34px;
+}
+
+/* Red labels */
+.verify-label {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #8b0000;
+}
+
+/* Text boxes */
+.verify-input {
+    display: block;
+    width: 100%;
+    max-width: 450px;
+    height: 40px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border: 1px solid #a33a3a;
+    border-radius: 3px;
+    background: #fff;
+    color: #222;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+}
+
+    .verify-input::placeholder {
+        color: #6b6b6b;
+    }
+
+    .verify-input:focus {
+        outline: none;
+        border-color: #8b0000;
+        box-shadow: 0 0 0 3px rgba(139, 0, 0, .15);
+    }
+
+    .verify-input[readonly] {
+        background: #f5f5f5;
+        color: #555;
+    }
+
+    .verify-input.is-invalid {
+        border-color: #d00000;
+    }
+
+/* Small message under each field (errors / "code sent") */
+.verify-message {
+    min-height: 18px;
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #555;
+}
+
+    .verify-message.error {
+        color: #c00000;
+    }
+
+    .verify-message.success {
+        color: #1d6b35;
+    }
+
+/* "Didn't get it? Resend code · Change email" */
+.verify-help {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: #6b6b6b;
+}
+
+.verify-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #8b0000;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+    .verify-link:disabled {
+        color: #999;
+        text-decoration: none;
+        cursor: default;
+    }
+
+/* Red button */
+.verify-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    margin-top: 26px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 4px;
+    background: #8b0000;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .2s ease;
+}
+
+    .verify-button:hover,
+    .verify-button:focus-visible {
+        background: #6f0000;
+    }
+
+    .verify-button:disabled {
+        opacity: .65;
+        cursor: progress;
+    }
+
+@media (max-width: 640px) {
+
+    .verify-content {
+        padding: 48px 16px;
+    }
+
+    .verify-title {
+        font-size: 36px;
+    }
+
+    .verify-subtitle {
+        margin-bottom: 36px;
+    }
+
+    /* Bigger boxes on phones (16px stops iPhones from zooming in) */
+    .verify-input {
+        height: 40px;
+        font-size: 16px;
+    }
+}
+
+
+/* ========================================
+   SINTA ICARE LANDING PAGE UPDATES
+======================================== */
+
+/* Compact header with restored active and hover navigation states */
+.landing-nav {
+    min-height: 78px;
+    padding: 5px 34px 5px 18px;
+    gap: 24px;
+}
+
+.landing-brand img {
+    width: 68px;
+    height: 68px;
+}
+
+.landing-links {
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    margin-left: 10px;
+}
+
+.landing-link {
+    position: relative;
+    z-index: 0;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 28px;
+    font-size: 17px;
+    white-space: nowrap;
+    transition: color .2s ease, background-color .2s ease;
+}
+
+/* Light-red rounded rectangle on hover/focus */
+.landing-link:hover,
+.landing-link:focus-visible {
+    color: #8f0000;
+    background: #f8e3e3;
+}
+
+/* Red rounded rectangle for the current page */
+.landing-link.active {
+    color: #fff;
+    background: #970000;
+}
+
+.landing-link.active:hover,
+.landing-link.active:focus-visible {
+    color: #fff;
+    background: #800000;
+}
+
+/* The active pill replaces the older underline treatment */
+.landing-link.active::before,
+.landing-link.active::after {
+    display: none;
+}
+
+.admin-login-button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 12px;
+    background: #970000;
+    color: #fff;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color .2s ease, transform .2s ease;
+}
+
+.admin-login-button:hover,
+.admin-login-button:focus-visible {
+    background: #720000;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.hero-content {
+    margin-top: -12px;
+}
+
+.hero-content h1 {
+    font-size: clamp(46px, 5.4vw, 80px);
+    letter-spacing: -.9px;
+}
+
+.hero-tagline {
+    margin: 8px 0 64px;
+    font-size: clamp(17px, 2vw, 25px);
+}
+
+.hero-actions {
+    gap: 16px;
+}
+
+.hero-button {
+    min-width: 275px;
+    min-height: 49px;
+    padding: 9px 26px;
+    font-size: 23px;
+}
+
+.hero-button:first-child {
+    background: #ffdc00;
+    color: #000;
+}
+
+.hero-button:first-child:hover,
+.hero-button:first-child:focus-visible {
+    background: #edc900;
+    color: #000;
+}
+
+.hero-button.track-button {
+    background: #970000;
+    color: #fff;
+}
+
+.verify-track-link {
+    margin-top: 52px;
+    max-width: 450px;
+    text-align: left;
+}
+
+.verify-track-link p {
+    margin: 0 0 8px;
+    color: #6b6b6b;
+    font-size: 14px;
+}
+
+.track-placeholder-button {
+    margin-top: 0;
+    text-decoration: none;
+}
+
+@media (max-width: 900px) {
+    .landing-nav {
+        min-height: 72px;
+        padding: 4px 18px;
+        gap: 10px;
+    }
+
+    .landing-brand img {
+        width: 62px;
+        height: 62px;
+    }
+
+    .landing-links {
+        margin-left: 0;
+        gap: 0;
+    }
+
+    .landing-link {
+        padding: 0 9px;
+        font-size: 14px;
+    }
+
+    .admin-login-button {
+        min-height: 48px;
+        padding: 0 14px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 640px) {
+    .landing-nav {
+        min-height: 76px;
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        padding: 6px 10px;
+    }
+
+    .landing-brand img {
+        width: 54px;
+        height: 54px;
+    }
+
+    .landing-links {
+        order: 3;
+        flex: 1 0 100%;
+        justify-content: space-between;
+        min-height: 38px;
+    }
+
+    .landing-link {
+        padding: 0 5px;
+        font-size: 11px;
+    }
+
+    .admin-login-button {
+        min-height: 40px;
+        margin-left: auto;
+        padding: 0 12px;
+        border-radius: 9px;
+        font-size: 12px;
+    }
+
+    .landing-hero {
+        min-height: calc(100vh - 78px);
+    }
+
+    .hero-tagline {
+        margin-bottom: 48px;
+    }
+
+    .hero-button {
+        min-width: 225px;
+        min-height: 46px;
+        font-size: 18px;
+    }
+
+    .verify-track-link {
+        margin-top: 36px;
+    }
+}
+
+
+/* ========================================
+   9. SUBMIT A REPORT PAGE
+======================================== */
+
+.report-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #f5f6f8;
+    color: #111;
+    font-family: 'Inter', sans-serif;
+}
+
+.submit-report-content {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 22px 18px 70px;
+    box-sizing: border-box;
+}
+
+/* PAGE HEADING */
+
+.submit-report-heading {
+    margin-bottom: 20px;
+}
+
+    .submit-report-heading h1 {
+        margin: 0;
+        color: #870000;
+        font-size: 32px;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -.7px;
+    }
+
+    .submit-report-heading p {
+        margin: 5px 0 0 3px;
+        color: #666;
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+/* FORM CARDS */
+
+.report-form {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.report-card {
+    width: 100%;
+    padding: 17px 17px 18px;
+    border: 1px solid #8f2525;
+    border-radius: 9px;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+/* SECTION HEADINGS */
+
+.report-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 25px;
+}
+
+.section-number {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f8e5e5;
+    color: #850000;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.report-section-heading h2 {
+    margin: 0;
+    color: #111;
+    font-size: 20px;
+    font-weight: 750;
+    line-height: 1.25;
+}
+
+.report-section-heading p {
+    margin: 2px 0 0;
+    color: #555;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* FORM FIELDS */
+
+.report-field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+    .report-field:last-child {
+        margin-bottom: 0;
+    }
+
+    .report-field label {
+        margin-bottom: 6px;
+        color: #111;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+.report-input {
+    display: block;
+    width: 100%;
+    min-height: 39px;
+    padding: 7px 13px;
+    border: 1px solid #963c3c;
+    border-radius: 8px;
+    outline: none;
+    background-color: #fff;
+    color: #222;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    box-sizing: border-box;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+    .report-input::placeholder {
+        color: #888;
+        opacity: 1;
+    }
+
+    .report-input:focus {
+        border-color: #870000;
+        box-shadow: 0 0 0 3px rgba(135, 0, 0, .10);
+    }
+
+/* DROPDOWN ARROW */
+
+select.report-input {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24'%3E%3Cpath fill='%23870000' d='m7 10 5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 35px;
+}
+
+/* DESCRIPTION */
+
+.description-field {
+    margin-top: 32px;
+}
+
+.report-textarea {
+    min-height: 144px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.description-field small {
+    margin-top: 3px;
+    color: #888;
+    font-size: 11px;
+}
+
+/* VALIDATION */
+
+.report-error {
+    display: block;
+    margin-top: 4px;
+    color: #c00000;
+    font-size: 12px;
+}
+
+.input-validation-error {
+    border-color: #c00000 !important;
+}
+
+/* SUPPORTING PHOTOS */
+
+.photo-requirement {
+    margin: 0 0 7px;
+    color: #777;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.photo-upload-area {
+    min-height: 148px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 15px;
+    border: 1px solid #963c3c;
+    border-radius: 8px;
+    background: #fff;
+    color: #777;
+    font-size: 15px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease;
+}
+
+    .photo-upload-area:hover {
+        background: #fff8f8;
+        border-color: #870000;
+    }
+
+.camera-icon {
+    font-size: 27px;
+    filter: grayscale(1);
+}
+
+.photo-upload-area small {
+    color: #999;
+    font-size: 11px;
+}
+
+.photo-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.photo-preview-image {
+    width: 85px;
+    height: 85px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    object-fit: cover;
+}
+
+/* REPORTER INFORMATION */
+
+.report-name-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+    .report-name-grid .report-field {
+        min-width: 0;
+    }
+
+.student-number-field {
+    margin-top: 4px;
+}
+
+.verified-email {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 5px;
+    padding: 13px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.verified-email-label {
+    color: #777;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.verified-email strong {
+    color: #333;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.report-privacy {
+    margin-top: 30px;
+    color: #777;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* SUBMIT BUTTON */
+
+.report-submit-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    padding-bottom: 15px;
+}
+
+.report-submit-button {
+    width: 100%;
+    max-width: 280px;
+    min-height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: #870000;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .2s ease, transform .2s ease;
+}
+
+    .report-submit-button:hover {
+        background: #680000;
+        transform: translateY(-1px);
+    }
+
+.report-submit-container p {
+    margin: 0;
+    color: #888;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 640px) {
+
+    .submit-report-content {
+        padding: 24px 15px 45px;
+    }
+
+    .submit-report-heading h1 {
+        font-size: 27px;
+    }
+
+    .report-form {
+        gap: 20px;
+    }
+
+    .report-card {
+        padding: 16px 13px;
+    }
+
+    .report-section-heading h2 {
+        font-size: 18px;
+    }
+
+    .report-name-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .report-input {
+        min-height: 43px;
+        font-size: 16px;
+    }
+
+    .report-textarea {
+        min-height: 130px;
+    }
+
+    .report-privacy {
+        font-size: 12px;
+    }
+}
+
+/* Add spacing above the Specific Location or Landmark field */
+.landmark-field {
+    margin-top: 20px;
+}
