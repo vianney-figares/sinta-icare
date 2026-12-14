@@ -17,5 +17,16 @@ namespace CampusCare.Data
         public DbSet<ReportStatusHistory> ReportStatusHistory { get; set; }
 
         public DbSet<Referral> Referrals { get; set; }
+       
+        public DbSet<AdminAccount> AdminAccounts { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<AdminAccount>()
+                .HasIndex(a => a.Email)
+                .IsUnique();
+        }
     }
 }

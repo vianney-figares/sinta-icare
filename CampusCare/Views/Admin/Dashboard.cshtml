@@ -1,0 +1,19 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+    ViewData["LandingPage"] = true;
+}
+
+<div class="container mt-5">
+    <h1>Welcome to Sinta iCare Admin</h1>
+
+    <p>You have successfully logged in.</p>
+
+    <p>Logged in as: @User.Identity?.Name</p>
+
+    <form asp-controller="Admin" asp-action="Logout" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-danger">
+            Log Out
+        </button>
+    </form>
+</div>
