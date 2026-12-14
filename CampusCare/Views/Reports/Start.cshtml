@@ -251,12 +251,34 @@
             </section>
 
 
+            
             <div class="report-submit-container">
+
+                <!-- Draft Status -->
+                <div id="draftStatus"
+                     role="status"
+                     aria-live="polite"
+                     style="margin-bottom: 12px;">
+                    Not saved yet
+                </div>
+
+                <!-- Save Draft Button -->
+                <button type="button"
+                        id="saveDraftButton"
+                        class="report-submit-button"
+                        style="margin-bottom: 12px;">
+                    Save Draft
+                </button>
+
+                <!-- Submit Report Button -->
                 <button type="submit" class="report-submit-button">
                     Submit Report
                 </button>
+
                 <p>Please review your information before submitting.</p>
+
             </div>
+
 
         </form>
 
@@ -372,4 +394,118 @@
 
         });
     </script>
+
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const form = document.querySelector(".report-form");
+            const status = document.getElementById("draftStatus");
+            const saveButton = document.getElementById("saveDraftButton");
+
+            const token = form.querySelector(
+                'input[name="__RequestVerificationToken"]'
+            ).value;
+
+            const autoSaveUrl = '@Url.Action("AutoSaveDraft", "Reports")';
+
+            let saveTimer;
+
+            // Collect the user's form information.
+            function getFormData() {
+
+                return {
+                    area: document.getElementById("Area").value,
+                    floor: document.getElementById("Floor").value,
+                    wing: document.getElementById("Wing").value,
+                    libraryLocation: document.getElementById("LibraryLocation").value,
+                    campusArea: document.getElementById("CampusArea").value,
+                    landmark: document.getElementById("Landmark").value,
+                    categoryId: Number(document.getElementById("CategoryId").value) || 0,
+                    description: document.getElementById("Description").value,
+                    firstName: document.getElementById("FirstName").value,
+                    lastName: document.getElementById("LastName").value
+                };
+            }
+
+            // Save the draft to the database.
+            async function saveDraft() {
+
+                status.textContent = "Saving...";
+
+                try {
+
+                    const response = await fetch(autoSaveUrl, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "RequestVerificationToken": token
+                        },
+                        body: JSON.stringify(getFormData())
+                    });
+
+                    const result = await response.json();
+
+                    if (!response.ok || !result.success) {
+                        throw new Error(result.message || "Save failed.");
+                    }
+
+                    status.textContent = "Saved";
+
+                }
+                catch (error) {
+
+                    console.error("Draft saving error:", error);
+
+                    status.textContent = "Save failed";
+
+                }
+            }
+
+            // Automatically save after the user stops typing.
+            function scheduleAutoSave() {
+
+                status.textContent = "Unsaved changes";
+
+                clearTimeout(saveTimer);
+
+                saveTimer = setTimeout(function () {
+                    saveDraft();
+                }, 1500);
+            }
+
+            // Listen for changes in the report form.
+            const fields = form.querySelectorAll(
+                'input:not([type="hidden"]):not([type="file"]), select, textarea'
+            );
+
+            fields.forEach(field => {
+
+                field.addEventListener("input", scheduleAutoSave);
+
+                field.addEventListener("change", scheduleAutoSave);
+
+                // Save immediately when leaving a field.
+                field.addEventListener("blur", function () {
+
+                    if (status.textContent === "Unsaved changes") {
+                        clearTimeout(saveTimer);
+                        saveDraft();
+                    }
+
+                });
+
+            });
+
+            // Manual Save Draft button.
+            saveButton.addEventListener("click", function () {
+
+                clearTimeout(saveTimer);
+                saveDraft();
+
+            });
+
+        });
+    </script>
+
 }

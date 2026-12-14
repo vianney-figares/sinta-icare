@@ -17,5 +17,7 @@ namespace CampusCare.Data
         public DbSet<ReportStatusHistory> ReportStatusHistory { get; set; }
 
         public DbSet<Referral> Referrals { get; set; }
+
+        public DbSet<ReportDraft> ReportDrafts { get; set; }
     }
 }
