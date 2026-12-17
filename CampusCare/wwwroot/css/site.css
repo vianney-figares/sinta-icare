@@ -1300,3 +1300,325 @@ select.report-input {
 .landmark-field {
     margin-top: 20px;
 }
+
+
+/* ========================================
+   ADMIN LOGIN PAGE
+   Sinta iCare - Hanna's Task
+======================================== */
+
+.admin-login-page {
+    min-height: 100vh;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 40% 60%;
+    background: #fff;
+    font-family: 'Inter', sans-serif;
+}
+
+
+/* LEFT BRANDING PANEL */
+
+.admin-brand-panel {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+    box-sizing: border-box;
+    background: #800018;
+    color: #fff;
+}
+
+.admin-brand-content {
+    width: 100%;
+    max-width: 420px;
+}
+
+.admin-pup-seal {
+    display: block;
+    width: 145px;
+    height: 145px;
+    object-fit: contain;
+    margin: 0 auto 18px;
+}
+
+.admin-gold-divider {
+    width: 100%;
+    height: 2px;
+    margin: 0 auto 18px;
+    background: #d6b34a;
+}
+
+.admin-brand-content h1 {
+    margin: 0;
+    color: #fff;
+    font-size: 42px;
+    font-weight: 750;
+    letter-spacing: -1px;
+}
+
+.admin-brand-content p {
+    margin-top: 5px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+
+/* RIGHT LOGIN PANEL */
+
+.admin-login-panel {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #fff;
+}
+
+.admin-login-content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+
+/* LOGIN CARD */
+
+.admin-login-card {
+    width: min(100% - 48px, 430px);
+    padding: 28px 24px 25px;
+    box-sizing: border-box;
+    border: 1px solid #dedede;
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.06);
+}
+
+    .admin-login-card h2 {
+        margin: 0 0 24px;
+        color: #800018;
+        text-align: center;
+        font-size: 24px;
+        font-weight: 750;
+    }
+
+
+/* INPUT FIELDS */
+
+.admin-form-group {
+    margin-bottom: 17px;
+}
+
+    .admin-form-group > label {
+        display: block;
+        margin-bottom: 6px;
+        color: #252525;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+.admin-input-wrap {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 10px;
+    border: 1px solid #d7d7d7;
+    border-radius: 5px;
+    background: #fff;
+}
+
+    .admin-input-wrap:focus-within {
+        border-color: #800018;
+        box-shadow: 0 0 0 2px rgba(128, 0, 24, 0.10);
+    }
+
+.admin-input-icon {
+    color: #555;
+    font-size: 14px;
+}
+
+.admin-input-wrap input {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #222;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+}
+
+
+/* SHOW / HIDE PASSWORD */
+
+.admin-password-toggle {
+    flex: 0 0 auto;
+    padding: 3px;
+    border: 0;
+    background: transparent;
+    color: #555;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+
+/* REMEMBER ME AND FORGOT PASSWORD */
+
+.admin-login-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 3px 0 17px;
+    font-size: 11px;
+}
+
+.admin-remember {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #333;
+    cursor: pointer;
+}
+
+    .admin-remember input {
+        width: 13px;
+        height: 13px;
+        margin: 0;
+        accent-color: #800018;
+    }
+
+.admin-forgot-link,
+.admin-back-home {
+    color: #800018;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+    .admin-forgot-link:hover,
+    .admin-back-home:hover {
+        color: #a00024;
+        text-decoration: underline;
+    }
+
+
+/* LOGIN BUTTON */
+
+.admin-submit-button {
+    width: 100%;
+    min-height: 40px;
+    border: 0;
+    border-radius: 5px;
+    background: #800018;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+    .admin-submit-button:hover {
+        background: #650013;
+    }
+
+
+/* BACK TO HOME */
+
+.admin-back-home {
+    display: block;
+    width: fit-content;
+    margin: 15px auto 0;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+
+/* FOOTER */
+
+.admin-login-footer {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 50px;
+    border-top: 1px solid #ededed;
+    color: #333;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.admin-footer-icon {
+    width: 19px;
+    height: 19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #c7a83b;
+    color: #fff;
+    font-size: 11px;
+}
+
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+
+    .admin-login-page {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-brand-panel {
+        min-height: 270px;
+        padding: 30px 24px;
+    }
+
+    .admin-brand-content {
+        max-width: 360px;
+    }
+
+    .admin-pup-seal {
+        width: 95px;
+        height: 95px;
+        margin-bottom: 12px;
+    }
+
+    .admin-brand-content h1 {
+        font-size: 30px;
+    }
+
+    .admin-brand-content p {
+        font-size: 13px;
+    }
+
+    .admin-login-panel {
+        min-height: 500px;
+        padding: 45px 0 20px;
+        box-sizing: border-box;
+    }
+
+    .admin-login-footer {
+        margin-top: 35px;
+    }
+}
+
+@media (max-width: 420px) {
+
+    .admin-login-card {
+        width: calc(100% - 32px);
+        padding: 25px 18px;
+    }
+
+    .admin-login-options {
+        font-size: 10px;
+    }
+}

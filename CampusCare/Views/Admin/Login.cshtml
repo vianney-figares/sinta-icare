@@ -1,7 +1,189 @@
-@{ ViewData["Title"] = "Administrator Access"; }
-<div class="mx-auto" style="max-width: 460px;">
-    <h1 class="mb-2">Administrator Access</h1>
-    <p class="text-muted">Administrator sign-in will be connected when authentication is implemented.</p>
-    <div class="alert alert-info">This is a visual placeholder only. No credentials are accepted or checked yet.</div>
-    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Back to Home</a>
+@{
+    ViewData["Title"] = "Admin Login";
+    ViewData["LandingPage"] = true;
+}
+
+<div class="admin-login-page">
+
+    <!-- LEFT SIDE: BRANDING -->
+    <section class="admin-brand-panel">
+        <div class="admin-brand-content">
+
+            <img src="@Url.Content("~/images/pup-logo-placeholder.png")"
+                 alt="PUP Logo"
+                 class="admin-pup-seal" />
+
+            <div class="admin-gold-divider"></div>
+
+            <h1>Sinta iCare</h1>
+            <p>Your Campus, Your Voice, Our Care</p>
+
+        </div>
+    </section>
+
+
+    <!-- RIGHT SIDE: LOGIN FORM -->
+    <section class="admin-login-panel">
+
+        <div class="admin-login-content">
+
+            <div class="admin-login-card">
+
+                <h2>Admin Login</h2>
+
+                <form asp-controller="Admin"
+                      asp-action="Login"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger"></div>
+
+                    <!-- EMAIL -->
+                    <div class="admin-form-group">
+
+                        <label for="adminEmail">Email</label>
+
+                        <div class="admin-input-wrap">
+
+                            <span class="admin-input-icon">✉</span>
+
+                            <input id="adminEmail"
+                                   name="Email"
+                                   type="email"
+                                   placeholder="Enter your email"
+                                   autocomplete="username"
+                                   required />
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PASSWORD -->
+                    <div class="admin-form-group">
+
+                        <label for="adminPassword">Password</label>
+
+                        <div class="admin-input-wrap">
+
+                            <span class="admin-input-icon">♙</span>
+
+                            <input id="adminPassword"
+                                   name="Password"
+                                   type="password"
+                                   placeholder="Enter your password"
+                                   autocomplete="current-password"
+                                   required />
+
+                            <button type="button"
+                                    class="admin-password-toggle"
+                                    id="toggleAdminPassword">
+                                ◎
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- REMEMBER ME -->
+                    <div class="admin-login-options">
+
+                        <label class="admin-remember">
+
+                            <input type="checkbox"
+                                   name="rememberMe"
+                                   value="true"/>
+
+                            <span>Remember me</span>
+
+                        </label>
+
+                        <a href="#" class="admin-forgot-link">
+                            Forgot password?
+                        </a>
+
+                    </div>
+
+
+                    <!-- LOGIN BUTTON -->
+                    <button type="submit"
+                            class="admin-submit-button">
+                        Log In
+                    </button>
+
+
+                    <!-- BACK TO HOME -->
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="admin-back-home">
+                        Back to Home
+                    </a>
+
+                </form>
+
+            </div>
+
+
+            <!-- FOOTER -->
+            <div class="admin-login-footer">
+
+                <span class="admin-footer-icon">✉</span>
+
+                <span>
+                    Please use your official administrator email.
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
 </div>
+
+
+@section Scripts {
+
+    <script>
+
+        // GET PASSWORD ELEMENTS
+        const passwordInput =
+            document.getElementById("adminPassword");
+
+        const passwordToggle =
+            document.getElementById("toggleAdminPassword");
+
+
+        // SHOW AND HIDE PASSWORD
+        if (
+            passwordInput instanceof HTMLInputElement &&
+            passwordToggle instanceof HTMLButtonElement
+        ) {
+
+            passwordToggle.addEventListener("click", function () {
+
+                const isHidden =
+                    passwordInput.type === "password";
+
+                passwordInput.type =
+                    isHidden ? "text" : "password";
+
+                passwordToggle.setAttribute(
+                    "aria-label",
+                    isHidden ? "Hide password" : "Show password"
+                );
+
+            });
+
+        }
+
+
+     
+        
+
+    </script>
+
+}
