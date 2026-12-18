@@ -43,5 +43,11 @@ namespace CampusCare.Models
 
         public ICollection<Referral> Referrals { get; set; }
             = new List<Referral>();
+
+        [StringLength(20)]
+        public string? Severity { get; set; }
+
+        [StringLength(20)]
+        public string? Priority { get; set; }
     }
 }

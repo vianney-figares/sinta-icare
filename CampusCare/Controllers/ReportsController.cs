@@ -43,6 +43,13 @@ namespace CampusCare.Controllers
         [HttpGet]
         public IActionResult Verify()
         {
+            var verifiedEmail = HttpContext.Session.GetString(VerifiedEmailSessionKey);
+
+            if (!string.IsNullOrWhiteSpace(verifiedEmail))
+            {
+                return RedirectToAction(nameof(Start));
+            }
+
             return View();
         }
 
@@ -82,8 +89,8 @@ namespace CampusCare.Controllers
             {
                 await _emailService.SendAsync(
                     email,
-                    "Your CampusCare verification code",
-                    $"Your CampusCare verification code is: {code}\n\n" +
+                    "Your Sinta iCare verification code",
+                    $"Your Sinta iCare verification code is: {code}\n\n" +
                     $"This code expires in {CodeLifetimeMinutes} minutes. " +
                     "If you did not request this, you can ignore this email.");
             }
@@ -177,7 +184,7 @@ namespace CampusCare.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Start(ReportSubmissionViewModel model)
+        public async Task<IActionResult> Start(ReportSubmissionViewModel model)
         {
             var email = HttpContext.Session.GetString(VerifiedEmailSessionKey);
 
@@ -332,8 +339,7 @@ namespace CampusCare.Controllers
 
             var report = new Report
             {
-                ReportNumber = "CC-" +
-                    Guid.NewGuid().ToString("N")[..8].ToUpper(),
+                ReportNumber = GenerateReportNumber(),
 
                 FirstName = model.FirstName,
                 LastName = model.LastName,
@@ -344,12 +350,43 @@ namespace CampusCare.Controllers
 
                 PhotoPath = JsonSerializer.Serialize(photoPaths),
 
-                Status = "Submitted",
+                Severity = null,
+                Priority = null,
+                Status = "Not Assessed",
                 DateSubmitted = DateTime.Now
             };
 
             _context.Reports.Add(report);
             _context.SaveChanges();
+
+            try
+            {
+                await _emailService.SendAsync(
+                    report.Email,
+                    "Your Sinta iCare Report Has Been Submitted",
+                    $"""
+        Dear {report.FirstName},
+
+        Your campus concern has been successfully submitted to Sinta iCare.
+
+        Your report number is: {report.ReportNumber}
+
+        Please keep this number safe. You will need it to track your report.
+
+        Current status: Submitted
+
+        Thank you for helping us improve our campus.
+
+        Sinta iCare Team
+        """
+                );
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "Report {ReportNumber} was saved, but the confirmation email could not be sent.",
+                    report.ReportNumber);
+            }
 
             return RedirectToAction(
                 nameof(Success),
@@ -389,7 +426,7 @@ namespace CampusCare.Controllers
         // ========================================
 
         [HttpGet]
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
             var model = new ReportSubmissionViewModel();
 
@@ -407,7 +444,7 @@ namespace CampusCare.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(ReportSubmissionViewModel model)
+        public async Task<IActionResult> Create(ReportSubmissionViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -425,18 +462,47 @@ namespace CampusCare.Controllers
 
             var report = new Report
             {
-                ReportNumber = "CC-" + Guid.NewGuid().ToString("N")[..8].ToUpper(),
+                ReportNumber = GenerateReportNumber(),
                 StudentNumber = model.StudentNumber,
                 Email = model.Email,
                 CategoryId = model.CategoryId,
                 Description = model.Description,
                 Location = model.Location,
-                Status = "Submitted",
+                Severity = null,
+                Priority = null,
+                Status = "Not Assessed",
                 DateSubmitted = DateTime.Now
             };
 
             _context.Reports.Add(report);
             _context.SaveChanges();
+
+            try
+            {
+                await _emailService.SendAsync(
+                    report.Email,
+                    "Your Sinta iCare Report Has Been Submitted",
+                    $"""
+        Your campus concern has been successfully submitted to Sinta iCare.
+
+        Your report number is: {report.ReportNumber}
+
+        Please keep this number safe. You will need it to track your report.
+
+        Current status: Submitted
+
+        Thank you for helping us improve our campus.
+
+        Sinta iCare Team
+        """
+                );
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "Report {ReportNumber} was saved, but the confirmation email could not be sent.",
+                    report.ReportNumber);
+            }
 
             return RedirectToAction("Success", new { id = report.ReportNumber });
         }
@@ -445,6 +511,34 @@ namespace CampusCare.Controllers
         {
             ViewBag.ReportNumber = id;
             return View();
+        }
+
+        private string GenerateReportNumber()
+        {
+            const string digits = "0123456789";
+            const string letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+            string reportNumber;
+
+            do
+            {
+                string number = new string(
+                    Enumerable.Range(0, 3)
+                        .Select(_ => digits[RandomNumberGenerator.GetInt32(digits.Length)])
+                        .ToArray()
+                );
+
+                string code = new string(
+                    Enumerable.Range(0, 3)
+                        .Select(_ => letters[RandomNumberGenerator.GetInt32(letters.Length)])
+                        .ToArray()
+                );
+
+                reportNumber = number + code;
+
+            } while (_context.Reports.Any(r => r.ReportNumber == reportNumber));
+
+            return reportNumber;
         }
     }
 }
