@@ -1,33 +1,37 @@
-﻿
-namespace CampusCare.ViewModels
+﻿namespace CampusCare.ViewModels
 {
     public class AdminDashboardViewModel
     {
-        // Dashboard summary
         public int TotalReports { get; set; }
 
-        public int SubmittedReports { get; set; }
+        public int PendingAssessments { get; set; }
 
-        public int InProgressReports { get; set; }
+        public int AssessedReports { get; set; }
 
-        public int ResolvedReports { get; set; }
+        public int CompletedReports { get; set; }
 
-        // Recent reports table
-        public List<RecentReportViewModel> RecentReports { get; set; }
-            = new List<RecentReportViewModel>();
+        public string ActiveTab { get; set; } = "all";
+
+        public List<AdminReportItemViewModel> Reports { get; set; } = new();
     }
 
-    public class RecentReportViewModel
+    public class AdminReportItemViewModel
     {
-        public string ReportNumber { get; set; } = string.Empty;
+        public int Id { get; set; }
 
-        public string StudentName { get; set; } = string.Empty;
+        public string ReportNumber { get; set; } = "";
 
-        public string Category { get; set; } = string.Empty;
+        public string StudentName { get; set; } = "";
 
-        public string Location { get; set; } = string.Empty;
+        public string Category { get; set; } = "";
 
-        public string Status { get; set; } = string.Empty;
+        public string Location { get; set; } = "";
+
+        public string Severity { get; set; } = "Not Assessed";
+
+        public string Priority { get; set; } = "Not Assessed";
+
+        public string Status { get; set; } = "Not Assessed";
 
         public DateTime DateSubmitted { get; set; }
     }

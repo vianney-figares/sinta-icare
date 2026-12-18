@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Saved Report Draft";
+    ViewData["LandingPage"] = true;
+}
+
+<div class="report-page">
+    @await Html.PartialAsync("_LandingNavbar", "Submit")
+
+    <main class="submit-report-content">
+        <div class="submit-report-heading">
+            <h1>Welcome Back!</h1>
+            <p>We found a saved report draft associated with your verified email.</p>
+        </div>
+
+        
+        <section class="report-card draft-choice-card">
+
+            <h2>You have an unfinished report.</h2>
+
+            <form asp-controller="Reports"
+                  asp-action="ContinueDraft"
+                  method="post">
+                @Html.AntiForgeryToken()
+
+                <button type="submit" class="report-submit-button draft-choice-button">
+                    Continue My Draft
+                </button>
+            </form>
+
+            <form asp-controller="Reports"
+                  asp-action="StartNewReport"
+                  method="post"
+                  onsubmit="return confirm('Are you sure you want to discard your saved draft and start a new report?');">
+                @Html.AntiForgeryToken()
+
+                <button type="submit" class="draft-new-button draft-choice-button">
+                    Start a New Report
+                </button>
+            </form>
+
+        </section>
+
+    </main>
+</div>

@@ -42,8 +42,22 @@ namespace CampusCare.Controllers
         // ========================================
 
         [HttpGet]
-        public IActionResult Verify()
+        public async Task<IActionResult> Verify()
         {
+            var verifiedEmail = HttpContext.Session.GetString(VerifiedEmailSessionKey);
+
+            if (!string.IsNullOrWhiteSpace(verifiedEmail))
+            {
+                var hasDraft = await _context.ReportDrafts.AnyAsync(d =>
+                    d.Email == verifiedEmail &&
+                    !string.IsNullOrWhiteSpace(d.FormDataJson));
+
+                if (hasDraft)
+                    return RedirectToAction(nameof(DraftChoice));
+
+                return RedirectToAction(nameof(Start));
+            }
+
             return View();
         }
 
@@ -83,8 +97,8 @@ namespace CampusCare.Controllers
             {
                 await _emailService.SendAsync(
                     email,
-                    "Your CampusCare verification code",
-                    $"Your CampusCare verification code is: {code}\n\n" +
+                    "Your Sinta iCare verification code",
+                    $"Your Sinta iCare verification code is: {code}\n\n" +
                     $"This code expires in {CodeLifetimeMinutes} minutes. " +
                     "If you did not request this, you can ignore this email.");
             }
@@ -111,7 +125,7 @@ namespace CampusCare.Controllers
         // Called by JavaScript when "Start reporting" is clicked
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult ConfirmCode(string? email, string? code)
+        public async Task<IActionResult> ConfirmCode(string? email, string? code)
         {
             email = (email ?? string.Empty).Trim();
             code = (code ?? string.Empty).Trim();
@@ -145,27 +159,127 @@ namespace CampusCare.Controllers
             HttpContext.Session.Remove(OtpSessionKey);
             HttpContext.Session.SetString(VerifiedEmailSessionKey, pending.Email);
 
-            return Ok(new { redirectUrl = Url.Action(nameof(Start)) });
+            var hasDraft = await _context.ReportDrafts.AnyAsync(d =>
+                d.Email == pending.Email &&
+                !string.IsNullOrWhiteSpace(d.FormDataJson));
+
+            var destination = hasDraft
+                ? nameof(DraftChoice)
+                : nameof(Start);
+
+            return Ok(new
+            {
+                redirectUrl = Url.Action(destination)
+            });
+        }
+
+        // Show the choice when a saved draft exists.
+        [HttpGet]
+        public async Task<IActionResult> DraftChoice()
+        {
+            var email = HttpContext.Session.GetString(VerifiedEmailSessionKey);
+
+            if (string.IsNullOrWhiteSpace(email))
+                return RedirectToAction(nameof(Verify));
+
+            var hasDraft = await _context.ReportDrafts.AnyAsync(d =>
+                d.Email == email &&
+                !string.IsNullOrWhiteSpace(d.FormDataJson));
+
+            if (!hasDraft)
+                return RedirectToAction(nameof(Start));
+
+            return View();
+        }
+
+
+        // Student chooses to continue the saved draft.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ContinueDraft()
+        {
+            var email = HttpContext.Session.GetString(VerifiedEmailSessionKey);
+
+            if (string.IsNullOrWhiteSpace(email))
+                return RedirectToAction(nameof(Verify));
+
+            return RedirectToAction(nameof(Start));
+        }
+
+
+        // Student chooses to discard the saved draft.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> StartNewReport()
+        {
+            var email = HttpContext.Session.GetString(VerifiedEmailSessionKey);
+
+            if (string.IsNullOrWhiteSpace(email))
+                return RedirectToAction(nameof(Verify));
+
+            var draft = await _context.ReportDrafts
+                .FirstOrDefaultAsync(d => d.Email == email);
+
+            var savedPhotoPaths = draft == null
+                ? new List<string>()
+                : JsonSerializer.Deserialize<List<string>>(
+                    draft.PhotoPathsJson ?? "[]") ?? new List<string>();
+
+                        ViewBag.DraftPhotoPathsJson = JsonSerializer.Serialize(savedPhotoPaths);
+
+            if (draft != null)
+            {
+                _context.ReportDrafts.Remove(draft);
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Start));
         }
 
         // ========================================
         // STEP 2: REPORTING PAGE (placeholder for now)
         // ========================================
 
+
         [HttpGet]
-        public IActionResult Start()
+        public async Task<IActionResult> Start()
         {
             var email = HttpContext.Session.GetString(VerifiedEmailSessionKey);
 
             if (string.IsNullOrEmpty(email))
-            {
                 return RedirectToAction(nameof(Verify));
-            }
 
             var model = new ReportSubmissionViewModel
             {
                 Email = email
             };
+
+            var draft = await _context.ReportDrafts
+                .FirstOrDefaultAsync(d => d.Email == email);
+
+            if (draft != null && !string.IsNullOrWhiteSpace(draft.FormDataJson))
+            {
+                var savedData = JsonSerializer.Deserialize<ReportDraftData>(
+                    draft.FormDataJson
+                );
+
+                if (savedData != null)
+                {
+
+                    ViewBag.DraftRestored = true;
+
+                    model.FirstName = savedData.FirstName ?? "";
+                    model.LastName = savedData.LastName ?? "";
+                    model.CategoryId = savedData.CategoryId;
+                    model.Description = savedData.Description ?? "";
+                    model.Area = savedData.Area ?? "";
+                    model.Floor = savedData.Floor;
+                    model.Wing = savedData.Wing;
+                    model.LibraryLocation = savedData.LibraryLocation;
+                    model.CampusArea = savedData.CampusArea;
+                    model.Landmark = savedData.Landmark;
+                }
+            }
 
             LoadCategories(model);
 
@@ -276,9 +390,10 @@ namespace CampusCare.Controllers
         }
 
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Start(ReportSubmissionViewModel model)
+        public async Task<IActionResult> Start(ReportSubmissionViewModel model)
         {
             var email = HttpContext.Session.GetString(VerifiedEmailSessionKey);
 
@@ -433,8 +548,7 @@ namespace CampusCare.Controllers
 
             var report = new Report
             {
-                ReportNumber = "CC-" +
-                    Guid.NewGuid().ToString("N")[..8].ToUpper(),
+                ReportNumber = GenerateReportNumber(),
 
                 FirstName = model.FirstName,
                 LastName = model.LastName,
@@ -445,16 +559,235 @@ namespace CampusCare.Controllers
 
                 PhotoPath = JsonSerializer.Serialize(photoPaths),
 
-                Status = "Submitted",
+                Severity = null,
+                Priority = null,
+                Status = "Not Assessed",
                 DateSubmitted = DateTime.Now
             };
 
             _context.Reports.Add(report);
             _context.SaveChanges();
 
+            try
+            {
+                await _emailService.SendAsync(
+                    report.Email,
+                    "Your Sinta iCare Report Has Been Submitted",
+                    $"""
+        Dear {report.FirstName},
+
+        Your campus concern has been successfully submitted to Sinta iCare.
+
+        Your report number is: {report.ReportNumber}
+
+        Please keep this number safe. You will need it to track your report.
+
+        Current status: Submitted
+
+        Thank you for helping us improve our campus.
+
+        Sinta iCare Team
+        """
+                );
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "Report {ReportNumber} was saved, but the confirmation email could not be sent.",
+                    report.ReportNumber);
+            }
+
             return RedirectToAction(
                 nameof(Success),
                 new { id = report.ReportNumber });
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveDraft([FromBody] ReportDraftData data)
+        {
+            var email = HttpContext.Session.GetString(VerifiedEmailSessionKey);
+
+            if (string.IsNullOrWhiteSpace(email))
+                return Unauthorized();
+
+            var draft = await _context.ReportDrafts
+                .FirstOrDefaultAsync(d => d.Email == email);
+
+            var now = DateTime.UtcNow;
+
+            if (draft == null)
+            {
+                draft = new ReportDraft
+                {
+                    Email = email,
+                    CreatedAt = now
+                };
+
+                _context.ReportDrafts.Add(draft);
+            }
+
+            draft.FormDataJson = JsonSerializer.Serialize(data);
+            draft.UpdatedAt = now;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Draft saved.",
+                updatedAt = draft.UpdatedAt
+            });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetDraft()
+        {
+            var email = HttpContext.Session.GetString(VerifiedEmailSessionKey);
+
+            if (string.IsNullOrWhiteSpace(email))
+                return Unauthorized();
+
+            var draft = await _context.ReportDrafts
+                .AsNoTracking()
+                .FirstOrDefaultAsync(d => d.Email == email);
+
+            if (draft == null || string.IsNullOrWhiteSpace(draft.FormDataJson))
+                return NotFound();
+
+            var data = JsonSerializer.Deserialize<ReportDraftData>(
+                draft.FormDataJson
+            );
+
+            return Ok(new
+            {
+                form = data,
+                photoPaths = JsonSerializer.Deserialize<List<string>>(
+                    draft.PhotoPathsJson ?? "[]"
+                ) ?? new List<string>(),
+                updatedAt = draft.UpdatedAt
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UploadDraftPhoto(IFormFile photo)
+        {
+            var email = HttpContext.Session.GetString(VerifiedEmailSessionKey);
+
+            if (string.IsNullOrWhiteSpace(email))
+                return Unauthorized();
+
+            if (photo == null || photo.Length == 0)
+                return BadRequest(new { message = "Please select a photo." });
+
+            if (photo.Length > 5 * 1024 * 1024)
+                return BadRequest(new { message = "Each photo must be smaller than 5 MB." });
+
+            var extension = Path.GetExtension(photo.FileName).ToLowerInvariant();
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+
+            if (!allowedExtensions.Contains(extension))
+                return BadRequest(new { message = "Only JPG, JPEG, PNG, and WEBP photos are allowed." });
+
+            var draft = await _context.ReportDrafts
+                .FirstOrDefaultAsync(d => d.Email == email);
+
+            if (draft == null)
+            {
+                draft = new ReportDraft
+                {
+                    Email = email,
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
+                };
+
+                _context.ReportDrafts.Add(draft);
+            }
+
+            var photoPaths = JsonSerializer.Deserialize<List<string>>(
+                draft.PhotoPathsJson ?? "[]") ?? new List<string>();
+
+            if (photoPaths.Count >= 5)
+                return BadRequest(new { message = "You can only upload a maximum of 5 photos." });
+
+            var uploadFolder = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "wwwroot",
+                "uploads",
+                "report-drafts");
+
+            Directory.CreateDirectory(uploadFolder);
+
+            var fileName = $"{Guid.NewGuid():N}{extension}";
+            var filePath = Path.Combine(uploadFolder, fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await photo.CopyToAsync(stream);
+            }
+
+            var savedPath = $"/uploads/report-drafts/{fileName}";
+
+            photoPaths.Add(savedPath);
+
+            draft.PhotoPathsJson = JsonSerializer.Serialize(photoPaths);
+            draft.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                photoPath = savedPath,
+                photoPaths
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveDraftPhoto([FromBody] string photoPath)
+        {
+            var email = HttpContext.Session.GetString(VerifiedEmailSessionKey);
+
+            if (string.IsNullOrWhiteSpace(email))
+                return Unauthorized();
+
+            if (string.IsNullOrWhiteSpace(photoPath))
+                return BadRequest();
+
+            var draft = await _context.ReportDrafts
+                .FirstOrDefaultAsync(d => d.Email == email);
+
+            if (draft == null)
+                return NotFound();
+
+            var photoPaths = JsonSerializer.Deserialize<List<string>>(
+                draft.PhotoPathsJson ?? "[]") ?? new List<string>();
+
+            // Only allow removal of a photo belonging to this student's draft.
+            if (!photoPaths.Contains(photoPath))
+                return NotFound();
+
+            photoPaths.Remove(photoPath);
+
+            var fileName = Path.GetFileName(photoPath);
+
+            var filePath = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "wwwroot",
+                "uploads",
+                "report-drafts",
+                fileName);
+
+            if (System.IO.File.Exists(filePath))
+                System.IO.File.Delete(filePath);
+
+            draft.PhotoPathsJson = JsonSerializer.Serialize(photoPaths);
+            draft.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new { photoPaths });
         }
 
         // Reload categories whenever the form is displayed.
@@ -490,7 +823,7 @@ namespace CampusCare.Controllers
         // ========================================
 
         [HttpGet]
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
             var model = new ReportSubmissionViewModel();
 
@@ -508,7 +841,7 @@ namespace CampusCare.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(ReportSubmissionViewModel model)
+        public async Task<IActionResult> Create(ReportSubmissionViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -526,18 +859,47 @@ namespace CampusCare.Controllers
 
             var report = new Report
             {
-                ReportNumber = "CC-" + Guid.NewGuid().ToString("N")[..8].ToUpper(),
+                ReportNumber = GenerateReportNumber(),
                 StudentNumber = model.StudentNumber,
                 Email = model.Email,
                 CategoryId = model.CategoryId,
                 Description = model.Description,
                 Location = model.Location,
-                Status = "Submitted",
+                Severity = null,
+                Priority = null,
+                Status = "Not Assessed",
                 DateSubmitted = DateTime.Now
             };
 
             _context.Reports.Add(report);
             _context.SaveChanges();
+
+            try
+            {
+                await _emailService.SendAsync(
+                    report.Email,
+                    "Your Sinta iCare Report Has Been Submitted",
+                    $"""
+        Your campus concern has been successfully submitted to Sinta iCare.
+
+        Your report number is: {report.ReportNumber}
+
+        Please keep this number safe. You will need it to track your report.
+
+        Current status: Submitted
+
+        Thank you for helping us improve our campus.
+
+        Sinta iCare Team
+        """
+                );
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "Report {ReportNumber} was saved, but the confirmation email could not be sent.",
+                    report.ReportNumber);
+            }
 
             return RedirectToAction("Success", new { id = report.ReportNumber });
         }
@@ -546,6 +908,34 @@ namespace CampusCare.Controllers
         {
             ViewBag.ReportNumber = id;
             return View();
+        }
+
+        private string GenerateReportNumber()
+        {
+            const string digits = "0123456789";
+            const string letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+            string reportNumber;
+
+            do
+            {
+                string number = new string(
+                    Enumerable.Range(0, 3)
+                        .Select(_ => digits[RandomNumberGenerator.GetInt32(digits.Length)])
+                        .ToArray()
+                );
+
+                string code = new string(
+                    Enumerable.Range(0, 3)
+                        .Select(_ => letters[RandomNumberGenerator.GetInt32(letters.Length)])
+                        .ToArray()
+                );
+
+                reportNumber = number + code;
+
+            } while (_context.Reports.Any(r => r.ReportNumber == reportNumber));
+
+            return reportNumber;
         }
     }
 }
