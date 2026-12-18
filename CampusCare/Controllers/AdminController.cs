@@ -25,6 +25,10 @@ namespace CampusCare.Controllers
             _hasher = hasher;
         }
 
+        // ========================================
+        // ADMIN LOGIN
+        // ========================================
+
         [HttpGet]
         [AllowAnonymous]
         public IActionResult Login()
@@ -40,9 +44,7 @@ namespace CampusCare.Controllers
             string? returnUrl = null)
         {
             if (!ModelState.IsValid)
-            {
                 return View(model);
-            }
 
             var email = model.Email.Trim().ToLowerInvariant();
 
@@ -58,13 +60,12 @@ namespace CampusCare.Controllers
                 return View(model);
             }
 
-            var verificationResult = _hasher.VerifyHashedPassword(
+            var result = _hasher.VerifyHashedPassword(
                 admin,
                 admin.PasswordHash,
-                model.Password
-            );
+                model.Password);
 
-            if (verificationResult == PasswordVerificationResult.Failed)
+            if (result == PasswordVerificationResult.Failed)
             {
                 ModelState.AddModelError(
                     string.Empty,
@@ -75,15 +76,22 @@ namespace CampusCare.Controllers
 
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.NameIdentifier, admin.Id.ToString()),
-                new Claim(ClaimTypes.Name, admin.Email),
-                new Claim(ClaimTypes.Role, "Admin")
+                new Claim(
+                    ClaimTypes.NameIdentifier,
+                    admin.Id.ToString()),
+
+                new Claim(
+                    ClaimTypes.Name,
+                    admin.Email),
+
+                new Claim(
+                    ClaimTypes.Role,
+                    "Admin")
             };
 
             var identity = new ClaimsIdentity(
                 claims,
-                CookieAuthenticationDefaults.AuthenticationScheme
-            );
+                CookieAuthenticationDefaults.AuthenticationScheme);
 
             var principal = new ClaimsPrincipal(identity);
 
@@ -93,196 +101,458 @@ namespace CampusCare.Controllers
                 new AuthenticationProperties
                 {
                     IsPersistent = model.RememberMe
-                }
-            );
+                });
 
-            if (!string.IsNullOrEmpty(returnUrl) &&
+            if (!string.IsNullOrWhiteSpace(returnUrl) &&
                 Url.IsLocalUrl(returnUrl))
             {
                 return Redirect(returnUrl);
             }
 
-            return RedirectToAction("Dashboard");
+            return RedirectToAction(nameof(Dashboard));
         }
+
+        // ========================================
+        // REPORTS OVERVIEW / ADMIN DASHBOARD
+        // ========================================
 
         [Authorize(Roles = "Admin")]
         [HttpGet]
-        public async Task<IActionResult> Dashboard(string tab = "all")
+        public async Task<IActionResult> Dashboard(
+            string? search,
+            string tab = "all")
         {
+            search = (search ?? string.Empty).Trim();
+
+            tab = string.Equals(
+                tab,
+                "pending",
+                StringComparison.OrdinalIgnoreCase)
+                ? "pending"
+                : "all";
+
             var allReports = await _context.Reports
                 .Include(r => r.Category)
                 .AsNoTracking()
+                .OrderByDescending(r => r.DateSubmitted)
                 .ToListAsync();
 
-            bool IsAssessed(Report r)
+            // Check whether both Severity and Priority
+            // have already been assessed.
+
+            bool IsAssessed(Report report)
             {
-                return !string.IsNullOrWhiteSpace(r.Severity)
-                    && !string.IsNullOrWhiteSpace(r.Priority);
+                return !string.IsNullOrWhiteSpace(report.Severity)
+                    &&
+                    !string.IsNullOrWhiteSpace(report.Priority);
             }
 
-            int Rank(string? value) => value?.ToLowerInvariant() switch
+            // ========================================
+            // PENDING ONLY
+            // Show ONLY reports with current status Pending.
+            // ========================================
+
+            var pendingOnlyReports = allReports
+                .Where(r =>
+                    string.Equals(
+                        r.Status,
+                        "Pending",
+                        StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            var selectedReports = tab == "pending"
+                ? pendingOnlyReports
+                : allReports;
+
+            // ========================================
+            // SEARCH REPORT ID OR LOCATION
+            // ========================================
+
+            if (!string.IsNullOrWhiteSpace(search))
             {
-                "high" => 3,
-                "medium" => 2,
-                "low" => 1,
-                _ => 0
-            };
-
-            var pendingAssessments = allReports
-                .Where(r => !IsAssessed(r))
-                .OrderBy(r => r.DateSubmitted)
-                .ToList();
-
-            // Includes completed reports in the summary count.
-            var allAssessed = allReports
-                .Where(IsAssessed)
-                .ToList();
-
-            // The Assessed tab excludes completed reports because
-            // completed reports have their own tab.
-            var assessedReports = allReports
-                .Where(r => IsAssessed(r) &&
-                            !string.Equals(r.Status, "Completed",
+                selectedReports = selectedReports
+                    .Where(r =>
+                        (r.ReportNumber ?? "")
+                            .Contains(
+                                search,
+                                StringComparison.OrdinalIgnoreCase)
+                        ||
+                        (r.Location ?? "")
+                            .Contains(
+                                search,
                                 StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(r => Rank(r.Severity))
-                .ThenByDescending(r => Rank(r.Priority))
-                .ThenBy(r => r.DateSubmitted)
-                .ToList();
+                    .ToList();
+            }
 
-            var completedReports = allReports
-                .Where(r => string.Equals(r.Status, "Completed",
-                    StringComparison.OrdinalIgnoreCase))
-                .OrderBy(r => r.DateSubmitted)
-                .ToList();
-
-            var selectedReports = tab.ToLowerInvariant() switch
-            {
-                "pending" => pendingAssessments,
-                "assessed" => assessedReports,
-                "done" => completedReports,
-                _ => allReports.OrderBy(r => r.DateSubmitted).ToList()
-            };
+            // ========================================
+            // DASHBOARD SUMMARY
+            // ========================================
 
             var model = new AdminDashboardViewModel
             {
+                // Total number of reports
                 TotalReports = allReports.Count,
-                PendingAssessments = pendingAssessments.Count,
-                AssessedReports = allAssessed.Count,
-                CompletedReports = completedReports.Count,
+
+                // Reports without complete Severity and Priority
+                SubmittedReports = allReports.Count(
+                    r => !IsAssessed(r)),
+
+                // Reports assessed and currently Pending
+                PendingCompletionReports = allReports.Count(
+                    r =>
+                        IsAssessed(r) &&
+                        string.Equals(
+                            r.Status,
+                            "Pending",
+                            StringComparison.OrdinalIgnoreCase)),
+
+                // Count Completed and Discarded reports only
+                ClosedReports = allReports.Count(
+                    r =>
+                        string.Equals(
+                            r.Status,
+                            "Completed",
+                            StringComparison.OrdinalIgnoreCase)
+                        ||
+                        string.Equals(
+                            r.Status,
+                            "Discarded",
+                            StringComparison.OrdinalIgnoreCase)),
+
                 ActiveTab = tab,
+
+                Search = search,
 
                 Reports = selectedReports.Select(r =>
                     new AdminReportItemViewModel
                     {
                         Id = r.Id,
+
                         ReportNumber = r.ReportNumber,
-                        StudentName = $"{r.FirstName} {r.LastName}",
-                        Category = r.Category?.Name ?? "Uncategorized",
+
+                        Category =
+                            r.Category?.Name ?? "Uncategorized",
+
                         Location = r.Location,
-                        Severity = r.Severity ?? "Not Assessed",
-                        Priority = r.Priority ?? "Not Assessed",
-                        Status = IsAssessed(r)
-                            ? r.Status
-                            : "Not Assessed",
+
+                        Severity =
+                            string.IsNullOrWhiteSpace(r.Severity)
+                                ? "Not Yet Assessed"
+                                : r.Severity,
+
+                        Priority =
+                            string.IsNullOrWhiteSpace(r.Priority)
+                                ? "Not Yet Assessed"
+                                : r.Priority,
+
+                        Status = r.Status,
+
                         DateSubmitted = r.DateSubmitted
+
                     }).ToList()
             };
 
             return View(model);
         }
 
+        // ========================================
+        // REPORT DETAILS
+        // ========================================
+
         [Authorize(Roles = "Admin")]
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SaveAssessment(
-    int id, string field, string value, string tab = "all")
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
         {
-            var report = await _context.Reports.FindAsync(id);
+            var report = await _context.Reports
+                .Include(r => r.Category)
+                .Include(r => r.StatusHistory)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(r => r.Id == id);
 
             if (report == null)
                 return NotFound();
 
-            if (string.Equals(report.Status, "Completed",
-                StringComparison.OrdinalIgnoreCase))
-                return BadRequest("Completed reports cannot be reassessed.");
+            return View(report);
+        }
 
-            if (value != "Low" && value != "Medium" && value != "High")
-                return BadRequest("Invalid assessment value.");
+        // ========================================
+        // SAVE SEVERITY AND PRIORITY
+        // Only editable from Report Details.
+        // ========================================
 
-            if (field.Equals("Severity", StringComparison.OrdinalIgnoreCase))
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveAssessment(
+            int id,
+            string severity,
+            string priority)
+        {
+            var report = await _context.Reports
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (report == null)
+                return NotFound();
+
+            // Prevent reassessment of closed reports.
+
+            if (IsFinalStatus(report.Status))
             {
-                report.Severity = value;
-            }
-            else if (field.Equals("Priority", StringComparison.OrdinalIgnoreCase))
-            {
-                report.Priority = value;
-            }
-            else
-            {
-                return BadRequest("Invalid assessment field.");
+                TempData["AdminError"] =
+                    "This report is already Completed, Referred, or Discarded and cannot be reassessed.";
+
+                return RedirectToAction(
+                    nameof(Details),
+                    new { id });
             }
 
-            bool fullyAssessed =
-                !string.IsNullOrWhiteSpace(report.Severity) &&
+            // Allowed assessment values.
+
+            var allowedValues = new[]
+            {
+                "Not Yet Assessed",
+                "Low",
+                "Medium",
+                "High"
+            };
+
+            string? NormalizeAssessment(string? input)
+            {
+                var value = (input ?? "").Trim();
+
+                if (!allowedValues.Contains(
+                    value,
+                    StringComparer.OrdinalIgnoreCase))
+                {
+                    return null;
+                }
+
+                if (string.Equals(
+                    value,
+                    "Not Yet Assessed",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return null;
+                }
+
+                return allowedValues.First(v =>
+                    string.Equals(
+                        v,
+                        value,
+                        StringComparison.OrdinalIgnoreCase));
+            }
+
+            var savedSeverity = NormalizeAssessment(severity);
+
+            var savedPriority = NormalizeAssessment(priority);
+
+            // Validate submitted values.
+
+            if ((!string.Equals(
+                    severity,
+                    "Not Yet Assessed",
+                    StringComparison.OrdinalIgnoreCase)
+                    && savedSeverity == null)
+                ||
+                (!string.Equals(
+                    priority,
+                    "Not Yet Assessed",
+                    StringComparison.OrdinalIgnoreCase)
+                    && savedPriority == null))
+            {
+                return BadRequest(
+                    "Invalid Severity or Priority value.");
+            }
+
+            // Save Severity and Priority.
+
+            report.Severity = savedSeverity;
+
+            report.Priority = savedPriority;
+
+            // ========================================
+            // AUTOMATIC STATUS
+            // ========================================
+
+            bool bothAssessed =
+                !string.IsNullOrWhiteSpace(report.Severity)
+                &&
                 !string.IsNullOrWhiteSpace(report.Priority);
 
-            report.Status = fullyAssessed ? "Pending" : "Not Assessed";
+            string newStatus = bothAssessed
+                ? "Pending"
+                : "Submitted";
 
-            _context.ReportStatusHistory.Add(new ReportStatusHistory
+            // Update status when necessary.
+
+            if (!string.Equals(
+                report.Status,
+                newStatus,
+                StringComparison.OrdinalIgnoreCase))
             {
-                ReportId = report.Id,
-                Status = report.Status,
-                Remarks = $"{field} assessed as {value}.",
-                DateChanged = DateTime.UtcNow,
-                ChangedBy = User.Identity?.Name
-            });
+                report.Status = newStatus;
+
+                AddStatusHistory(
+                    report,
+                    newStatus,
+                    bothAssessed
+                        ? "Severity and Priority have both been assessed."
+                        : "Report is awaiting assessment of both Severity and Priority.");
+            }
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction("Dashboard", new { tab });
+            TempData["AdminMessage"] =
+                "Report assessment updated successfully.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new { id });
         }
+
+        // ========================================
+        // SAVE REPORT STATUS
+        // Allowed manual statuses:
+        // Completed, Referred, Discarded
+        // ========================================
 
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SaveStatus(
-    int id, string status, string tab = "all")
+            int id,
+            string status,
+            string? remarks)
         {
-            var report = await _context.Reports.FindAsync(id);
+            var report = await _context.Reports
+                .FirstOrDefaultAsync(r => r.Id == id);
 
             if (report == null)
                 return NotFound();
 
+            var requestedStatus = (status ?? "").Trim();
+
+            // Only these three statuses can be selected manually.
+
+            var allowedStatuses = new[]
+            {
+                "Completed",
+                "Referred",
+                "Discarded"
+            };
+
+            var validStatus = allowedStatuses.FirstOrDefault(s =>
+                string.Equals(
+                    s,
+                    requestedStatus,
+                    StringComparison.OrdinalIgnoreCase));
+
+            if (validStatus == null)
+            {
+                return BadRequest(
+                    "Invalid report status.");
+            }
+
+            // Both assessments must be completed first.
+
             if (string.IsNullOrWhiteSpace(report.Severity) ||
                 string.IsNullOrWhiteSpace(report.Priority))
             {
-                return BadRequest("Assess Severity and Priority first.");
+                TempData["AdminError"] =
+                    "Assess both Severity and Priority before updating the report status.";
+
+                return RedirectToAction(
+                    nameof(Details),
+                    new { id });
             }
 
-            if (string.Equals(report.Status, "Completed",
-                StringComparison.OrdinalIgnoreCase))
+            // Prevent changing an already closed report.
+
+            if (IsFinalStatus(report.Status))
             {
-                return BadRequest("Completed reports cannot be changed.");
+                TempData["AdminError"] =
+                    "This report has already been Completed, Referred, or Discarded.";
+
+                return RedirectToAction(
+                    nameof(Details),
+                    new { id });
             }
 
-            if (status != "Pending" && status != "Completed")
-                return BadRequest("Invalid status.");
+            // Save new status.
 
-            report.Status = status;
+            report.Status = validStatus;
 
-            _context.ReportStatusHistory.Add(new ReportStatusHistory
-            {
-                ReportId = report.Id,
-                Status = report.Status,
-                Remarks = $"Report status changed to {status}.",
-                DateChanged = DateTime.UtcNow,
-                ChangedBy = User.Identity?.Name
-            });
+            // Save admin remarks and status history.
+
+            string historyRemarks =
+                string.IsNullOrWhiteSpace(remarks)
+                    ? $"Report status changed to {validStatus}."
+                    : remarks.Trim();
+
+            AddStatusHistory(
+                report,
+                validStatus,
+                historyRemarks);
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction("Dashboard", new { tab });
+            TempData["AdminMessage"] =
+                "Report status updated successfully.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new { id });
         }
+
+        // ========================================
+        // CHECK FINAL / CLOSED STATUS
+        // ========================================
+
+        private bool IsFinalStatus(string? status)
+        {
+            return string.Equals(
+                       status,
+                       "Completed",
+                       StringComparison.OrdinalIgnoreCase)
+                   ||
+                   string.Equals(
+                       status,
+                       "Referred",
+                       StringComparison.OrdinalIgnoreCase)
+                   ||
+                   string.Equals(
+                       status,
+                       "Discarded",
+                       StringComparison.OrdinalIgnoreCase);
+        }
+
+        // ========================================
+        // STATUS HISTORY HELPER
+        // ========================================
+
+        private void AddStatusHistory(
+            Report report,
+            string status,
+            string remarks)
+        {
+            _context.ReportStatusHistory.Add(
+                new ReportStatusHistory
+                {
+                    ReportId = report.Id,
+
+                    Status = status,
+
+                    Remarks = remarks,
+
+                    DateChanged = DateTime.UtcNow,
+
+                    ChangedBy = User.Identity?.Name
+                });
+        }
+
+        // ========================================
+        // ADMIN LOGOUT
+        // ========================================
 
         [Authorize(Roles = "Admin")]
         [HttpPost]
@@ -290,10 +560,9 @@ namespace CampusCare.Controllers
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme
-            );
+                CookieAuthenticationDefaults.AuthenticationScheme);
 
-            return RedirectToAction("Login");
+            return RedirectToAction(nameof(Login));
         }
     }
 }

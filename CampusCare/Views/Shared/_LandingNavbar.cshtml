@@ -26,8 +26,20 @@
         </nav>
     }
 
-    <a asp-controller="Admin" asp-action="Login" class="admin-login-button">
-        Admin Login
-    </a>
+    @if (User.IsInRole("Admin"))
+    {
+        <form asp-controller="Admin" asp-action="Logout" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="admin-login-button">
+                Logout
+            </button>
+        </form>
+    }
+    else
+    {
+        <a asp-controller="Admin" asp-action="Login" class="admin-login-button">
+            Admin Login
+        </a>
+    }
 
 </header>

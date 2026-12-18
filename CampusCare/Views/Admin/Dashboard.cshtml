@@ -1,267 +1,413 @@
 ﻿@model CampusCare.ViewModels.AdminDashboardViewModel
 
 @{
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Title"] = "Reports Overview";
+    ViewData["LandingPage"] = true;
 }
 
-@functions {
-    public string PillClass(string? value)
-    {
-        return value?.Trim().ToLowerInvariant() switch
-        {
-            "high" => "pill-high",
-            "medium" => "pill-medium",
-            "low" => "pill-low",
-            "pending" => "pill-pending",
-            "completed" or "closed" => "pill-completed",
-            "not assessed" => "pill-not-assessed",
-            _ => "pill-not-assessed"
-        };
-    }
-}
+@await Html.PartialAsync("_LandingNavbar", "Admin")
 
 <style>
-    .admin-dashboard {
-        max-width: 1440px;
-        margin: auto;
-        padding: 40px 6% 80px;
+    .reports-overview {
+        width: min(91%, 1250px);
+        margin: 32px auto 70px;
+        font-family: 'Inter', sans-serif;
+        color: #111;
     }
 
-        .admin-dashboard h1 {
-            color: #800000;
-            font-size: clamp(34px, 4vw, 54px);
+        /* PAGE HEADER */
+
+        .reports-overview h1 {
+            font-size: 40px;
             font-weight: 800;
-            margin-bottom: 65px;
+            margin: 0 0 4px;
         }
 
-    .dashboard-stats {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(250px, 1fr));
-        gap: 55px;
-        max-width: 1100px;
-        margin: 0 auto 95px;
+    .reports-subtitle {
+        color: #aaa;
+        margin: 0 0 20px;
+        font-size: 15px;
     }
 
-    .stat-card h2 {
-        font-size: clamp(25px, 2.8vw, 40px);
-        font-weight: 800;
-        margin-bottom: 3px;
-    }
+    /* SEARCH AND FILTERS */
 
-    .stat-card p {
-        font-size: 38px;
-        margin: 0;
-        padding-left: 8px;
-    }
-
-    .dashboard-tabs {
+    .reports-toolbar {
         display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
         flex-wrap: wrap;
-        gap: 8px;
-        padding-bottom: 6px;
+        margin-bottom: 85px;
     }
 
-        .dashboard-tabs a {
-            display: inline-block;
-            color: #000;
-            text-decoration: none;
-            font-size: clamp(15px, 1.7vw, 23px);
-            font-weight: 700;
-            border-radius: 99px;
-            padding: 3px 17px;
+    .search-form {
+        width: min(360px, 100%);
+    }
+
+    .reports-search {
+        width: 100%;
+        height: 40px;
+        border: 1px solid #d2d2d2;
+        border-radius: 24px;
+        padding: 0 16px;
+        font: 600 14px 'Inter', sans-serif;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+        .reports-search:focus {
+            border-color: #870000;
         }
 
-            .dashboard-tabs a.active {
-                background: #800000;
-                color: white;
+    .report-tabs {
+        display: flex;
+        gap: 12px;
+    }
+
+        .report-tabs a {
+            border: 1px solid #d1d1d1;
+            border-radius: 24px;
+            padding: 8px 16px;
+            text-decoration: none;
+            color: #777;
+            font-weight: 650;
+            font-size: 14px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+            .report-tabs a:hover {
+                border-color: #870000;
+                color: #870000;
             }
 
-    .dashboard-panel {
-        border: 1px solid #333;
-        border-radius: 0 44px 44px 44px;
-        padding: 48px 28px 30px;
-        min-height: 300px;
-        overflow-x: auto;
+            .report-tabs a.active {
+                background: #870000;
+                color: #fff;
+                border-color: #870000;
+            }
+
+    /* SUMMARY CARDS */
+
+    .report-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
     }
 
-    .dashboard-table {
+    .report-stat {
+        border: 1px solid #d2d2d2;
+        border-radius: 13px;
+        min-height: 96px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        padding: 12px;
+        box-sizing: border-box;
+    }
+
+        .report-stat h2 {
+            font-size: 17px;
+            color: #870000;
+            font-weight: 750;
+            margin: 0 0 5px;
+            text-align: center;
+        }
+
+        .report-stat strong {
+            font-size: 25px;
+            line-height: 1.1;
+        }
+
+    /* REPORT TABLE */
+
+    .report-table-wrap {
+        overflow-x: auto;
+        border: 1px solid #d2d2d2;
+        border-radius: 14px;
+        background: #fff;
+    }
+
+    .reports-table {
         width: 100%;
-        min-width: 650px;
+        min-width: 760px;
         border-collapse: collapse;
         text-align: center;
-        font-size: 21px;
     }
 
-        .dashboard-table th {
-            padding: 8px 10px 22px;
-            font-weight: 800;
+        .reports-table th {
+            background: #f0f0f0;
+            color: #666;
+            font-size: 14px;
+            padding: 10px;
+            font-weight: 750;
         }
 
-        .dashboard-table td {
-            padding: 7px 10px;
+        .reports-table td {
+            padding: 9px 10px;
+            font-size: 14px;
+            border-right: 1px solid #e6e6e6;
         }
 
-        .dashboard-table tbody tr + tr td {
-            border-top: 1px solid #aaa;
+            .reports-table td:last-child,
+            .reports-table th:last-child {
+                border-right: 0;
+            }
+
+        .reports-table tbody tr:hover {
+            background: #fafafa;
         }
 
-        .dashboard-table th:first-child,
-        .dashboard-table td:first-child {
-            text-align: left;
-            padding-left: 55px;
-        }
+    /* REPORT ID */
 
-    .report-id {
-        color: #222;
+    .report-number {
+        color: #870000;
+        font-weight: 750;
         text-decoration: none;
     }
 
-        .report-id:hover {
-            color: #800000;
+        .report-number:hover {
             text-decoration: underline;
         }
 
-    .pill-select {
-        appearance: none;
-        -webkit-appearance: none;
+    /* STATUS BADGES */
+
+    .status-pill {
         display: inline-block;
-        width: 195px;
-        max-width: 100%;
-        border: none;
-        border-radius: 999px;
-        padding: 5px 30px 5px 15px;
-        font-size: 19px;
-        font-weight: 800;
+        border-radius: 20px;
+        padding: 4px 11px;
+        color: white;
+        font-weight: 700;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .status-submitted {
+        background: #870000;
+    }
+
+    .status-pending {
+        background: #777;
+    }
+
+    .status-completed {
+        background: #27833c;
+    }
+
+    .status-referred {
+        background: #b7791f;
+    }
+
+    .status-discarded {
+        background: #555;
+    }
+
+    /* VIEW BUTTON */
+
+    .view-report {
+        display: inline-block;
+        border: 1px solid #870000;
+        color: #870000;
+        border-radius: 20px;
+        padding: 4px 23px;
+        text-decoration: none;
+        font-weight: 700;
+        transition: 0.2s;
+    }
+
+        .view-report:hover {
+            background: #870000;
+            color: #fff;
+        }
+
+    /* EMPTY STATE */
+
+    .empty-reports {
+        padding: 35px !important;
+        color: #777;
         text-align: center;
-        text-align-last: center;
-        cursor: pointer;
-        color: white;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='white' d='M2 4l4 4 4-4z'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 12px center;
     }
 
-        .pill-select:focus {
-            outline: 3px solid #d8a000;
-            outline-offset: 2px;
+    /* RESPONSIVE */
+
+    @@media (max-width: 850px) {
+        .report-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        .pill-select:disabled {
-            opacity: 1;
-            cursor: not-allowed;
+        .reports-toolbar {
+            margin-bottom: 40px;
+        }
+    }
+
+    @@media (max-width: 560px) {
+        .reports-overview {
+            width: 92%;
+            margin-top: 25px;
         }
 
-    .pill-high,
-    .pill-pending {
-        background-color: #f00000;
-        color: white;
-    }
+            .reports-overview h1 {
+                font-size: 32px;
+            }
 
-    .pill-medium {
-        background-color: #ffbf00;
-        color: white;
-    }
-
-    .pill-low {
-        background-color: #fff000;
-        color: #776900;
-    }
-
-    .pill-completed {
-        background-color: #00df35;
-        color: white;
-    }
-
-    .pill-not-assessed {
-        background-color: #707070;
-        color: white;
-    }
-
-    .empty-row {
-        text-align: center !important;
-        padding: 40px !important;
-    }
-
-    @@media (max-width: 700px) {
-        .dashboard-stats {
-            grid-template-columns: 1fr;
-            gap: 30px;
-            margin-bottom: 55px;
+        .report-stats {
+            gap: 10px;
         }
 
-        .dashboard-panel {
-            padding: 25px 15px;
+        .report-stat h2 {
+            font-size: 14px;
         }
 
-        .dashboard-table th:first-child,
-        .dashboard-table td:first-child {
-            padding-left: 15px;
+        .report-tabs {
+            width: 100%;
+        }
+
+            .report-tabs a {
+                flex: 1;
+                text-align: center;
+            }
+
+        .search-form {
+            width: 100%;
         }
     }
 </style>
 
-<main class="admin-dashboard">
+<main class="reports-overview">
 
-    <h1>Admin Dashboard</h1>
+    <!-- PAGE TITLE -->
 
-    <section class="dashboard-stats">
+    <h1>Reports Overview</h1>
 
-        <div class="stat-card">
+    <p class="reports-subtitle">
+        View and monitor submitted campus concerns.
+    </p>
+
+    <!-- SEARCH AND FILTER BUTTONS -->
+
+    <div class="reports-toolbar">
+
+        <!-- SEARCH -->
+
+        <form asp-controller="Admin"
+              asp-action="Dashboard"
+              method="get"
+              class="search-form">
+
+            <input type="hidden"
+                   name="tab"
+                   value="@Model.ActiveTab" />
+
+            <input class="reports-search"
+                   type="search"
+                   name="search"
+                   value="@Model.Search"
+                   placeholder="Search Report ID or Location..."
+                   aria-label="Search reports" />
+
+        </form>
+
+        <!-- REPORT FILTERS -->
+
+        <nav class="report-tabs">
+
+            <a asp-controller="Admin"
+               asp-action="Dashboard"
+               asp-route-tab="all"
+               asp-route-search="@Model.Search"
+               class="@(Model.ActiveTab == "all" ? "active" : "")">
+
+                All Reports
+
+            </a>
+
+            <a asp-controller="Admin"
+               asp-action="Dashboard"
+               asp-route-tab="pending"
+               asp-route-search="@Model.Search"
+               class="@(Model.ActiveTab == "pending" ? "active" : "")">
+
+                Pending Only
+
+            </a>
+
+        </nav>
+
+    </div>
+
+    <!-- SUMMARY CARDS -->
+
+    <section class="report-stats">
+
+        <!-- TOTAL REPORTS -->
+
+        <div class="report-stat">
+
             <h2>Total Reports</h2>
-            <p>@Model.TotalReports</p>
+
+            <strong>@Model.TotalReports</strong>
+
         </div>
 
-        <div class="stat-card">
-            <h2>Pending Assessments</h2>
-            <p>@Model.PendingAssessments</p>
+        <!-- SUBMITTED -->
+
+        <div class="report-stat">
+
+            <h2>Submitted (Not Yet Assessed)</h2>
+
+            <strong>@Model.SubmittedReports</strong>
+
         </div>
 
-        <div class="stat-card">
-            <h2>Assessed Reports</h2>
-            <p>@Model.AssessedReports</p>
+        <!-- PENDING COMPLETION -->
+
+        <div class="report-stat">
+
+            <h2>Pending Completion</h2>
+
+            <strong>@Model.PendingCompletionReports</strong>
+
+        </div>
+
+        <!-- COMPLETED / CLOSED -->
+
+        <div class="report-stat">
+
+            <h2>Completed / Closed Reports</h2>
+
+            <strong>@Model.ClosedReports</strong>
+
         </div>
 
     </section>
 
-    <div class="dashboard-tabs">
+    <!-- REPORTS TABLE -->
 
-        <a asp-action="Dashboard"
-           asp-route-tab="all"
-           class="@(Model.ActiveTab == "all" ? "active" : "")">
-            All Reports
-        </a>
+    <div class="report-table-wrap">
 
-        <a asp-action="Dashboard"
-           asp-route-tab="pending"
-           class="@(Model.ActiveTab == "pending" ? "active" : "")">
-            Pending Assessment
-        </a>
-
-        <a asp-action="Dashboard"
-           asp-route-tab="assessed"
-           class="@(Model.ActiveTab == "assessed" ? "active" : "")">
-            Assessed Reports
-        </a>
-
-        <a asp-action="Dashboard"
-           asp-route-tab="done"
-           class="@(Model.ActiveTab == "done" ? "active" : "")">
-            Completed / Closed Reports
-        </a>
-
-    </div>
-
-    <div class="dashboard-panel">
-
-        <table class="dashboard-table">
+        <table class="reports-table">
 
             <thead>
+
                 <tr>
+
                     <th>Report ID</th>
-                    <th>Severity</th>
-                    <th>Priority</th>
+
+                    <th>Category</th>
+
+                    <th>Location</th>
+
+                    <th>Date Submitted</th>
+
                     <th>Status</th>
+
+                    <th>Action</th>
+
                 </tr>
+
             </thead>
 
             <tbody>
@@ -269,157 +415,93 @@
                 @if (Model.Reports == null || !Model.Reports.Any())
                 {
                     <tr>
-                        <td colspan="4" class="empty-row">
-                            No reports in this list yet.
+
+                        <td colspan="6" class="empty-reports">
+
+                            No reports found.
+
                         </td>
+
                     </tr>
                 }
                 else
                 {
                     @foreach (var report in Model.Reports)
                     {
-                        bool fullyAssessed =
-                            report.Severity != "Not Assessed" &&
-                            report.Priority != "Not Assessed";
+                        var statusClass =
+                            report.Status?.Trim().ToLowerInvariant() switch
+                            {
+                                "pending" => "status-pending",
 
-                        bool isCompleted =
-                            report.Status.Equals("Completed",
-                                StringComparison.OrdinalIgnoreCase);
+                                "completed" => "status-completed",
+
+                                "referred" => "status-referred",
+
+                                "discarded" => "status-discarded",
+
+                                _ => "status-submitted"
+                            };
 
                         <tr>
 
+                            <!-- REPORT ID -->
+
                             <td>
-                                <a asp-action="Details"
-                                   asp-route-id="@report.Id"
-                                   class="report-id">
+
+                                <a class="report-number"
+                                   asp-controller="Admin"
+                                   asp-action="Details"
+                                   asp-route-id="@report.Id">
+
                                     @report.ReportNumber
+
                                 </a>
+
                             </td>
 
+                            <!-- CATEGORY -->
+
                             <td>
-                                <form asp-action="SaveAssessment"
-                                      method="post">
-                                    @Html.AntiForgeryToken()
-
-                                    <input type="hidden" name="id"
-                                           value="@report.Id" />
-
-                                    <input type="hidden" name="field"
-                                           value="Severity" />
-
-                                    <input type="hidden" name="tab"
-                                           value="@Model.ActiveTab" />
-
-                                    <select name="value"
-                                            class="pill-select @PillClass(report.Severity)"
-                                            onchange="this.form.submit()"
-                                            disabled="@isCompleted">
-
-                                        <option value="Not Assessed"
-                                                selected="@(report.Severity == "Not Assessed")">
-                                            Not Assessed
-                                        </option>
-
-                                        <option value="Low"
-                                                selected="@(report.Severity == "Low")">
-                                            Low
-                                        </option>
-
-                                        <option value="Medium"
-                                                selected="@(report.Severity == "Medium")">
-                                            Medium
-                                        </option>
-
-                                        <option value="High"
-                                                selected="@(report.Severity == "High")">
-                                            High
-                                        </option>
-
-                                    </select>
-                                </form>
+                                @report.Category
                             </td>
 
+                            <!-- LOCATION -->
+
                             <td>
-                                <form asp-action="SaveAssessment"
-                                      method="post">
-                                    @Html.AntiForgeryToken()
-
-                                    <input type="hidden" name="id"
-                                           value="@report.Id" />
-
-                                    <input type="hidden" name="field"
-                                           value="Priority" />
-
-                                    <input type="hidden" name="tab"
-                                           value="@Model.ActiveTab" />
-
-                                    <select name="value"
-                                            class="pill-select @PillClass(report.Priority)"
-                                            onchange="this.form.submit()"
-                                            disabled="@isCompleted">
-
-                                        <option value="Not Assessed"
-                                                selected="@(report.Priority == "Not Assessed")">
-                                            Not Assessed
-                                        </option>
-
-                                        <option value="Low"
-                                                selected="@(report.Priority == "Low")">
-                                            Low
-                                        </option>
-
-                                        <option value="Medium"
-                                                selected="@(report.Priority == "Medium")">
-                                            Medium
-                                        </option>
-
-                                        <option value="High"
-                                                selected="@(report.Priority == "High")">
-                                            High
-                                        </option>
-
-                                    </select>
-                                </form>
+                                @report.Location
                             </td>
 
+                            <!-- DATE SUBMITTED -->
+
                             <td>
-                                @if (fullyAssessed)
-                                {
-                                    <form asp-action="SaveStatus"
-                                          method="post">
-                                        @Html.AntiForgeryToken()
+                                @report.DateSubmitted.ToString("MMM dd, yyyy")
+                            </td>
 
-                                        <input type="hidden" name="id"
-                                               value="@report.Id" />
+                            <!-- STATUS -->
 
-                                        <input type="hidden" name="tab"
-                                               value="@Model.ActiveTab" />
+                            <td>
 
-                                        <select name="status"
-                                                class="pill-select @PillClass(report.Status)"
-                                                onchange="this.form.submit()"
-                                                disabled="@isCompleted">
+                                <span class="status-pill @statusClass">
 
-                                            <option value="Pending"
-                                                    selected="@(report.Status == "Pending")">
-                                                Pending
-                                            </option>
+                                    @report.Status
 
-                                            <option value="Completed"
-                                                    selected="@(report.Status == "Completed")">
-                                                Completed
-                                            </option>
+                                </span>
 
-                                        </select>
-                                    </form>
-                                }
-                                else
-                                {
-                                    <select class="pill-select pill-not-assessed"
-                                            disabled>
-                                        <option selected>Not Assessed</option>
-                                    </select>
-                                }
+                            </td>
+
+                            <!-- VIEW BUTTON -->
+
+                            <td>
+
+                                <a class="view-report"
+                                   asp-controller="Admin"
+                                   asp-action="Details"
+                                   asp-route-id="@report.Id">
+
+                                    View
+
+                                </a>
+
                             </td>
 
                         </tr>
@@ -427,6 +509,7 @@
                 }
 
             </tbody>
+
         </table>
 
     </div>

@@ -265,40 +265,18 @@ body {
 /* Two-column Layout */
 .about-layout {
     width: 100%;
-    max-width: 1250px;
-    display: grid;
-    grid-template-columns: 1fr 1.15fr;
-    align-items: start;
-    gap: 65px;
-}
-
-/* Image Placeholders */
-.about-visuals {
+    max-width: 950px;
+    margin: 0 auto;
     display: flex;
-    align-items: center;
     justify-content: center;
-    gap: 10px;
-    align-self: center;
-    position: sticky;
-    top: 40px;
+    align-items: flex-start;
 }
-
-.about-placeholder {
-    width: 30%;
-    height: 270px;
-    background: #d9d9d9;
-    border-radius: 22px;
-}
-
-    .about-placeholder.middle {
-        width: 35%;
-        height: 340px;
-    }
 
 /* About Text */
 .about-text {
-    text-align: left;
+    text-align: center;
     width: 100%;
+    margin: 0 auto;
 }
 
 /* About CampusCare Heading */
@@ -319,7 +297,7 @@ body {
     margin: 0 0 15px;
     max-width: 100%;
     color: #333;
-    text-align: left;
+    text-align: center;
 }
 
 /* How It Works */
