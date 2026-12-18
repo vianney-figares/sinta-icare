@@ -1,19 +1,203 @@
+@model CampusCare.ViewModels.TrackConcernViewModel
+
 @{
     ViewData["Title"] = "Track Concern";
     ViewData["LandingPage"] = true;
+
+    string AssessmentColor(string? value)
+    {
+        return value?.Trim().ToLowerInvariant() switch
+        {
+            "low" => "yellow",
+            "medium" => "orange",
+            "high" => "red",
+            "assessing" => "gray",
+            _ => "gray"
+        };
+    }
+
+    string StatusColor(string? value)
+    {
+        return value?.Trim().ToLowerInvariant() switch
+        {
+            "not assessed" => "gray",
+            "completed" or "closed" => "green",
+            "pending" => "red",
+            "submitted" => "burgundy",
+            "under assessment" or "assessed" => "burgundy",
+            _ => "gray"
+            
+        };
+    }
+
+    string[] steps =
+    {
+        "Submitted",
+        "Under Assessment",
+        "Assessed",
+        "Completed / Closed"
+    };
+
+    int progressWidth = (Model.CurrentStep - 1) * 25;
 }
 
-<div class="report-page">
+<div class="report-page track-page">
+
+    @* Your existing program navigation *@
     @await Html.PartialAsync("_LandingNavbar", "Track")
 
-    <main class="verify-content">
-        <h1 class="verify-title">Track Concern</h1>
-        <p class="verify-subtitle">
-            This page is a placeholder for the concern tracking feature.
-            The tracking form and functionality can be added here later.
-        </p>
-        <a asp-controller="Home" asp-action="Index" class="verify-button">
-            Return to Home
-        </a>
+    <main class="track-content">
+
+        <section class="track-heading">
+            <h1>Track Concern</h1>
+            <p>Enter your Report ID to see where your concern stands.</p>
+        </section>
+
+        <form asp-controller="Home"
+              asp-action="TrackConcern"
+              method="get"
+              class="track-search-form">
+
+            <input type="text"
+                   name="reportId"
+                   value="@Model.ReportNumber"
+                   class="track-search-input"
+                   placeholder="Enter your Report ID"
+                   aria-label="Report ID"
+                   required />
+
+            <button type="submit" class="track-search-button">
+                Track
+            </button>
+
+        </form>
+
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="track-error" role="alert">
+                @ViewBag.ErrorMessage
+            </div>
+        }
+
+        @if (Model.ReportFound)
+        {
+            <section class="track-result-card">
+
+                <div class="track-result-heading">
+                    <h2>Report @Model.ReportNumber</h2>
+
+                    <p>
+                        Submitted
+                        @Model.DateSubmitted.ToString("dd MMMM yyyy")
+                        · @Model.Category
+                    </p>
+                </div>
+
+                <div class="track-badges">
+
+                    <div class="track-badge-item">
+                        <span>Severity</span>
+                        <div class="track-badge @AssessmentColor(Model.Severity)">
+                            @Model.Severity
+                        </div>
+                    </div>
+
+                    <div class="track-badge-item">
+                        <span>Priority</span>
+                        <div class="track-badge @AssessmentColor(Model.Priority)">
+                            @Model.Priority
+                        </div>
+                    </div>
+
+                    <div class="track-badge-item">
+                        <span>Status</span>
+                        <div class="track-badge @StatusColor(Model.Status)">
+                            @Model.Status
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="track-progress-section">
+
+                    <div class="track-progress">
+
+                        <div class="track-progress-background"></div>
+
+                        <div class="track-progress-fill"
+                             style="width: @progressWidth%">
+                        </div>
+
+                        @for (int i = 0; i < steps.Length; i++)
+                        {
+                            int number = i + 1;
+
+                            <div class="track-step">
+
+                                <div class="track-step-circle
+                                    @(number <= Model.CurrentStep ? "active" : "")">
+
+                                    @if (number < Model.CurrentStep)
+                                    {
+                                        <span>✓</span>
+                                    }
+                                    else
+                                    {
+                                        @number
+                                    }
+
+                                </div>
+
+                                <span class="track-step-label">
+                                    @steps[i]
+                                </span>
+
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.LatestRemarks))
+                {
+                    <div class="track-remarks">
+                        <h3>Latest Update</h3>
+                        <p>@Model.LatestRemarks</p>
+                    </div>
+                }
+
+                @if (Model.StatusHistory.Any())
+                {
+                    <div class="track-history">
+                        <h3>Report Updates</h3>
+
+                        @foreach (var item in Model.StatusHistory
+                            .OrderByDescending(h => h.DateChanged))
+                        {
+                            <div class="track-history-item">
+
+                                <div>
+                                    <strong>@item.Status</strong>
+
+                                    @if (!string.IsNullOrWhiteSpace(item.Remarks))
+                                    {
+                                        <p>@item.Remarks</p>
+                                    }
+                                </div>
+
+                                <span>
+                                    @item.DateChanged.ToString(
+                                        "dd MMM yyyy, hh:mm tt")
+                                </span>
+
+                            </div>
+                        }
+                    </div>
+                }
+
+            </section>
+        }
+
     </main>
 </div>
