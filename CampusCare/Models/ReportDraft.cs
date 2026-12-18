@@ -11,33 +11,14 @@ namespace CampusCare.Models
         [EmailAddress]
         public string Email { get; set; } = string.Empty;
 
-        public string? FirstName { get; set; }
+        // Stores the student's form answers as JSON.
+        public string? FormDataJson { get; set; }
 
-        public string? LastName { get; set; }
+        // Stores uploaded photo paths as JSON.
+        public string? PhotoPathsJson { get; set; }
 
-        public string? StudentNumber { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        public int? CategoryId { get; set; }
-
-        public string? Description { get; set; }
-
-        public string? Area { get; set; }
-
-        public string? Floor { get; set; }
-
-        public string? Wing { get; set; }
-
-        public string? LibraryLocation { get; set; }
-
-        public string? CampusArea { get; set; }
-
-        public string? Landmark { get; set; }
-
-        // Stores the uploaded photo paths as JSON.
-        public string? PhotoPath { get; set; }
-
-        public DateTime DateCreated { get; set; } = DateTime.UtcNow;
-
-        public DateTime LastSaved { get; set; } = DateTime.UtcNow;
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     }
 }

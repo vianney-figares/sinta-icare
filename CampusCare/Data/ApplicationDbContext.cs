@@ -33,6 +33,10 @@ namespace CampusCare.Data
             modelBuilder.Entity<ReportDraft>()
                 .HasIndex(d => d.Email)
                 .IsUnique();
+
+            modelBuilder.Entity<ReportDraft>()
+                .HasIndex(d => d.Email)
+                .IsUnique();
         }
     }
 }

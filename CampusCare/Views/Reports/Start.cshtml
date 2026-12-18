@@ -17,12 +17,25 @@
         </div>
 
         <form asp-controller="Reports"
+
+
               asp-action="Start"
               method="post"
               enctype="multipart/form-data"
               class="report-form">
 
             @Html.AntiForgeryToken()
+
+            <div id="draftSaveStatus" class="draft-save-status">
+                @if (ViewBag.DraftRestored == true)
+                {
+                    <text>✓ Your saved draft has been restored.</text>
+                }
+                else
+                {
+                    <text>Your progress is not saved yet.</text>
+                }
+            </div>
 
             <input asp-for="Email" type="hidden" />
 
@@ -203,6 +216,8 @@
 
                 <div id="photoPreview" class="photo-preview"></div>
 
+                <p id="photoUploadStatus" class="draft-save-status"></p>
+
                 <span asp-validation-for="Photos" class="report-error"></span>
 
             </section>
@@ -268,7 +283,140 @@
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        const photoInput = document.getElementById("Photos");
+        
+        document.addEventListener("DOMContentLoaded", function () {
+            const photoInput = document.getElementById("Photos");
+            const photoPreview = document.getElementById("photoPreview");
+            const photoUploadText = document.getElementById("photoUploadText");
+            const photoStatus = document.getElementById("photoUploadStatus");
+
+            const form = document.querySelector(".report-form");
+            const token = form.querySelector(
+                'input[name="__RequestVerificationToken"]'
+            ).value;
+
+            let savedPhotos = @Html.Raw(ViewBag.DraftPhotoPathsJson ?? "[]");
+
+            function updatePhotoText() {
+                photoUploadText.textContent =
+                    savedPhotos.length + " of 5 photo(s) added";
+            }
+
+            function renderPhotos() {
+                photoPreview.innerHTML = "";
+
+                savedPhotos.forEach(function (path) {
+                    const container = document.createElement("div");
+                    container.className = "photo-preview-item";
+
+                    const image = document.createElement("img");
+                    image.src = path;
+                    image.alt = "Report photo";
+                    image.className = "photo-preview-image";
+
+                    const removeButton = document.createElement("button");
+                    removeButton.type = "button";
+                    removeButton.textContent = "Remove";
+                    removeButton.className = "photo-remove-button";
+
+                    removeButton.addEventListener("click", async function () {
+                        removeButton.disabled = true;
+                        photoStatus.textContent = "Removing photo...";
+
+                        try {
+                            const response = await fetch("/Reports/RemoveDraftPhoto", {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "RequestVerificationToken": token
+                                },
+                                body: JSON.stringify(path)
+                            });
+
+                            if (!response.ok) {
+                                throw new Error("Could not remove photo.");
+                            }
+
+                            savedPhotos = savedPhotos.filter(p => p !== path);
+
+                            renderPhotos();
+                            photoStatus.textContent = "Photo removed.";
+
+                        } catch (error) {
+                            console.error(error);
+                            removeButton.disabled = false;
+                            photoStatus.textContent = "Unable to remove photo.";
+                        }
+                    });
+
+                    container.appendChild(image);
+                    container.appendChild(removeButton);
+                    photoPreview.appendChild(container);
+                });
+
+                updatePhotoText();
+            }
+
+            photoInput.addEventListener("change", async function () {
+                const files = Array.from(photoInput.files);
+
+                if (savedPhotos.length + files.length > 5) {
+                    alert("You can only upload a maximum of 5 photos.");
+                    photoInput.value = "";
+                    return;
+                }
+
+                for (const file of files) {
+                    const extension = file.name.split(".").pop().toLowerCase();
+                    const allowed = ["jpg", "jpeg", "png", "webp"];
+
+                    if (!allowed.includes(extension)) {
+                        alert("Only JPG, JPEG, PNG, and WEBP photos are allowed.");
+                        continue;
+                    }
+
+                    if (file.size === 0 || file.size > 5 * 1024 * 1024) {
+                        alert("Each photo must be smaller than 5 MB.");
+                        continue;
+                    }
+
+                    const formData = new FormData();
+                    formData.append("photo", file);
+
+                    photoStatus.textContent = "Uploading " + file.name + "...";
+
+                    try {
+                        const response = await fetch("/Reports/UploadDraftPhoto", {
+                            method: "POST",
+                            headers: {
+                                "RequestVerificationToken": token
+                            },
+                            body: formData
+                        });
+
+                        const result = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(result.message || "Upload failed.");
+                        }
+
+                        savedPhotos = result.photoPaths;
+                        renderPhotos();
+
+                        photoStatus.textContent = "Photo uploaded successfully.";
+
+                    } catch (error) {
+                        console.error(error);
+                        photoStatus.textContent = error.message;
+                    }
+                }
+
+                photoInput.value = "";
+            });
+
+            renderPhotos();
+        });
+
         const photoPreview = document.getElementById("photoPreview");
         const photoUploadText = document.getElementById("photoUploadText");
 
@@ -372,4 +520,78 @@
 
         });
     </script>
+
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const form = document.querySelector(".report-form");
+            const status = document.getElementById("draftSaveStatus");
+
+            if (!form || !status) return;
+
+            const token = form.querySelector(
+                'input[name="__RequestVerificationToken"]'
+            ).value;
+
+            let saveTimer;
+
+            async function saveDraft() {
+
+                const data = {
+                    firstName: form.querySelector('[name="FirstName"]').value,
+                    lastName: form.querySelector('[name="LastName"]').value,
+                    categoryId: Number(form.querySelector('[name="CategoryId"]').value) || 0,
+                    description: form.querySelector('[name="Description"]').value,
+                    area: form.querySelector('[name="Area"]').value,
+                    floor: form.querySelector('[name="Floor"]').value,
+                    wing: form.querySelector('[name="Wing"]').value,
+                    libraryLocation: form.querySelector('[name="LibraryLocation"]').value,
+                    campusArea: form.querySelector('[name="CampusArea"]').value,
+                    landmark: form.querySelector('[name="Landmark"]').value
+                };
+
+                status.textContent = "Saving your draft...";
+
+                try {
+                    const response = await fetch("/Reports/SaveDraft", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "RequestVerificationToken": token
+                        },
+                        body: JSON.stringify(data)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("Draft could not be saved.");
+                    }
+
+                    status.textContent = "✓ Draft saved automatically.";
+
+                } catch (error) {
+                    console.error(error);
+                    status.textContent = "Unable to save. Please check your connection.";
+                }
+            }
+
+            function scheduleSave() {
+                clearTimeout(saveTimer);
+                status.textContent = "Changes detected...";
+
+                saveTimer = setTimeout(saveDraft, 1000);
+            }
+
+            form.querySelectorAll(
+                'input:not([type="hidden"]):not([type="file"]), select, textarea'
+            ).forEach(element => {
+
+                element.addEventListener("input", scheduleSave);
+                element.addEventListener("change", scheduleSave);
+
+            });
+
+        });
+    </script>
+
 }
