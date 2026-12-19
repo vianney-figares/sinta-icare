@@ -289,6 +289,106 @@ namespace CampusCare.Controllers
         }
 
 
+        // ========================================
+        // DRAFT MANAGEMENT: AUTO-SAVE
+        // ========================================
+
+        public class SaveDraftRequest
+        {
+            public string? Area { get; set; }
+            public string? Floor { get; set; }
+            public string? Wing { get; set; }
+            public string? LibraryLocation { get; set; }
+            public string? CampusArea { get; set; }
+            public string? Landmark { get; set; }
+            public int CategoryId { get; set; }
+            public string? Description { get; set; }
+            public string? FirstName { get; set; }
+            public string? LastName { get; set; }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AutoSaveDraft(
+            [FromBody] SaveDraftRequest request)
+        {
+            // Get the verified email from the session.
+            var email = HttpContext.Session.GetString(
+                VerifiedEmailSessionKey);
+
+            if (string.IsNullOrEmpty(email))
+            {
+                return Unauthorized(new
+                {
+                    success = false,
+                    message = "Your session has expired. Please verify your email again."
+                });
+            }
+
+            try
+            {
+                // Prepare the report information.
+                var formData = new
+                {
+                    request.Area,
+                    request.Floor,
+                    request.Wing,
+                    request.LibraryLocation,
+                    request.CampusArea,
+                    request.Landmark,
+                    request.CategoryId,
+                    request.Description,
+                    request.FirstName,
+                    request.LastName
+                };
+
+                var json = JsonSerializer.Serialize(formData);
+
+                // Check whether this user already has a draft.
+                var draft = await _context.ReportDrafts
+                    .FirstOrDefaultAsync(d => d.Email == email);
+
+                if (draft == null)
+                {
+                    // Create a new draft.
+                    draft = new ReportDraft
+                    {
+                        Email = email,
+                        FormDataJson = json,
+                        CreatedAt = DateTime.UtcNow,
+                        UpdatedAt = DateTime.UtcNow
+                    };
+
+                    _context.ReportDrafts.Add(draft);
+                }
+                else
+                {
+                    // Update the existing draft.
+                    draft.FormDataJson = json;
+                    draft.UpdatedAt = DateTime.UtcNow;
+                }
+
+                await _context.SaveChangesAsync();
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "Draft saved successfully.",
+                    savedAt = draft.UpdatedAt
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to auto-save draft for {Email}", email);
+
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Unable to save your draft. Please try again."
+                });
+            }
+        }
+
 
 
         [HttpPost]
